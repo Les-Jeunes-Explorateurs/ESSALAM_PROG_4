@@ -1,0 +1,1075 @@
+
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Coach CHENDAD A.Kader (Prof. agrégé) — ADOZEN / GS ESSALAM / SAOS.PROG.04" />
+  <title>ADOZEN · Jeunes Explorateurs — GS ESSALAM | UniGuide Maroc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:'Plus Jakarta Sans','Cairo',system-ui,sans-serif;background:#f8fafc}
+    [dir="rtl"] body{font-family:'Cairo','Plus Jakarta Sans',system-ui,sans-serif}
+    .fade-in{animation:fadeIn .2s ease-out}@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useId } = React;
+
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function GsEssalamLogo({ className = "w-14 h-14" }) {
+      const uid = useId();
+      const topId = `gsTopArc-${uid}`;
+      const botId = `gsBotArc-${uid}`;
+      return (
+        <svg viewBox="0 0 200 200" className={className} dir="ltr" style={{ direction:"ltr" }} aria-label="GS ESSALAM">
+          <defs>
+            <path id={topId} d="M 30,100 A 70,70 0 0,1 170,100" />
+            <path id={botId} d="M 21,100 A 79,79 0 0,0 179,100" />
+          </defs>
+          <circle cx="100" cy="100" r="97" fill="#FFFFFF" />
+          <circle cx="100" cy="100" r="83" fill="none" stroke="#8BC53F" strokeWidth="26" />
+          <circle cx="17" cy="100" r="5" fill="#FFFFFF" />
+          <circle cx="183" cy="100" r="5" fill="#FFFFFF" />
+          <text fill="#FFFFFF" fontSize="19" fontWeight="800" letterSpacing="1.6" fontFamily="Plus Jakarta Sans,Arial,sans-serif">
+            <textPath href={`#${topId}`} startOffset="50%" textAnchor="middle">GS ESSALAM</textPath>
+          </text>
+          <text fill="#FFFFFF" fontSize="11.2" fontWeight="600" letterSpacing="0.8" fontFamily="Plus Jakarta Sans,Arial,sans-serif">
+            <textPath href={`#${botId}`} startOffset="50%" textAnchor="middle">ECOLE DES JEUNES EXPLORATEURS</textPath>
+          </text>
+          <circle cx="100" cy="100" r="68" fill="#FFFFFF" />
+          <path d="M 55,66 C 78,36 135,38 148,80 C 128,53 84,52 55,66 Z" fill="#6BC4B8" />
+          <path d="M 125,65 C 158,86 156,142 108,156 C 142,135 144,90 125,65 Z" fill="#8BC53F" />
+          <path d="M 48,124 C 72,158 128,154 144,120 C 118,144 74,142 48,124 Z" fill="#EA7623" />
+          <path d="M 70,52 C 38,76 42,126 76,136 C 54,114 54,78 70,52 Z" fill="#D11988" />
+          <path d="M 98,64 L 98,116 L 68,116 C 63,116 61,111 64,106 L 91,64 C 93,61 98,61 98,64 Z" fill="#D11988" />
+          <path d="M 103,64 L 136,106 C 139,111 137,116 132,116 L 103,116 Z" fill="#6BC4B8" />
+          <path d="M 80,121 C 108,126 134,112 126,84 C 126,106 106,118 80,121 Z" fill="#EA7623" />
+          <circle cx="100" cy="99" r="15" fill="#FFFFFF" />
+          <circle cx="94" cy="94" r="2.6" fill="#8BC53F" />
+          <path d="M 88,96 Q 94,104 94,111 Q 90,104 88,96 Z" fill="#8BC53F" />
+          <circle cx="106" cy="94" r="2.6" fill="#EA7623" />
+          <path d="M 112,96 Q 106,104 106,111 Q 110,104 112,96 Z" fill="#EA7623" />
+          <circle cx="100" cy="99" r="2.3" fill="#6BC4B8" />
+          <path d="M 95,103 Q 100,107 105,103 L 102,113 L 98,113 Z" fill="#6BC4B8" />
+          <path d="M 96,87 Q 101,90 105,88 Q 102,93 96,87 Z" fill="#D11988" />
+        </svg>
+      );
+    }
+
+    const I18N = {
+      fr:{
+        brand:"UniGuide Maroc · GS ESSALAM",tagline:"ADOZEN · Jeunes Explorateurs",author:"Coach CHENDAD A.Kader · Prof. agrégé · SAOS.PROG.04",
+        verifiedDate:"Vérifié le 11/12/2026",
+        nav:{home:"Accueil",scholarships:"Bourses",destinations:"Destinations",assistant:"Assistant IA",morocco:"Seuils Maroc",procedures:"Procédures & Docs",languages:"Langues & Visas",budget:"Budget & Comparateur",domains:"Domaines & Quiz",dashboard:"Mon Espace"},
+        disclaimer:"Transparence : Aucune admission ni bourse n’est garantie. Les seuils 2027 seront publiés après le Bac sur cursussup.gov.ma.",
+        fullyFundedOnly:"Bourses entièrement financées uniquement",searchPh:"Rechercher une bourse, un pays, une école...",
+        save:"Sauvegarder",saved:"Sauvegardé",createDossier:"Créer un dossier",officialSource:"Source officielle",unverified:"Données à actualiser",demoTag:"Estimation indicative",
+        pdfCover:{top1:"ADOZEN",top2:"Jeunes Explorateurs",h1:"Coaching scolaire",h2:"Vers une vision scolaire",h3:"Bien mesuré",h4:"Pour mieux piloter",c0:"COACH",c1:"CHENDAD A.Kader",c2:"Prof. agrégé",c3:"SAOS.PROG.04"},
+        home:{title:"Orientation Post-Bac, Admissions & Bourses Internationales",sub:"Accompagnement complet des étudiants marocains : seuils nationaux, 40+ pays, bourses 100% financées, budget en MAD et suivi des dossiers.",cta1:"✨ Assistant Intelligent",cta2:"🎓 Bourses 100% financées",cta3:"🧮 Seuils Maroc",kpi1:"Bourses structurées",kpi2:"Pays couverts",kpi3:"Domaines pro",kpi4:"Dossiers actifs",f1:"Moteur de Bourses",f1d:"Filtres par pays, niveau, domaine et financement complet (15 critères officiels).",f1b:"Explorer",f2:"Seuils Marocains",f2d:"Calculateur 75% National + 25% Régional et seuils ENSA, ENSAM, FMP, ENCG, ENA, ISCAE, ENAM, ISTP, ISPITS.",f2b:"Simuler",f3:"Budget & Comparateur",f3d:"Comparez jusqu'à 4 universités et estimez votre budget annuel en MAD.",f3b:"Comparer"},
+        schol:{title:"🎓 Bourses Internationales",sub:"Conditions vérifiées pour les candidats marocains.",allC:"Tous les pays",allL:"Tous niveaux",allF:"Tous domaines",lvl:"Niveaux",elig:"Éligibilité Marocains :",ben:"Avantages :",dl:"Date limite :",src:"Source :",ver:"Vérifié",upd:"À actualiser",v15:"Voir les 15 critères",sub15:"15 critères officiels",labels:["1. Nom :","2. Pays :","3. Universités participantes :","4. Niveau d'études :","5. Éligibilité Marocains :","6. Moyenne exigée :","7. Langues :","8. Documents :","9. Avantages financiers :","10. Voyage/logement/assurance :","11. Ouverture :","12. Date limite :","13. Étapes :","14. Lien officiel :","15. Source & vérification :"]},
+        dest:{title:"🌍 Destinations Internationales",unit:"pays",ph:"Filtrer pays...",ver:"Vérifié",upd:"À actualiser",p:"Portail :",l:"Langues :",f:"Frais :",btn:"Guide complet",in:"Étudier en",ma:"depuis le Maroc",pl:"Portail d'admission :",ll:"Langues :",fl:"Frais universitaires :",sl:"Bourses :",vl:"Visa & financement :",tr:"+ Créer un dossier pour"},
+        asst:{title:"🤖 Assistant Intelligent de Candidature",sub:"Classez vos possibilités en 3 catégories (A, B, C).",avg:"Moyenne Bac / 20",track:"Branche du Bac",math:"Note Maths /20",phys:"Note Physique / Matière clé",yr:"Année du Bac",cur:"Niveau actuel",goal:"Objectif",bud:"Budget annuel (MAD)",lng:"Langues & certificats",dip:"Diplômes obtenus",go:"Analyser mon profil",warn:"L'éligibilité ne garantit jamais l'admission ni la bourse.",empty:"Remplissez votre profil puis cliquez sur « Analyser mon profil ».",A:"A. Conditions d'admission connues remplies",B:"B. Conditions supplémentaires requises",C:"C. Moins accessible / conditions non remplies",none:"Aucun élément.",next:"→ Démarche :"},
+        ma:{title:"🧮 Calculateur & Seuils Marocains",sub:"Formule CursusSup : 75% National + 25% Régional (Bac Libre : Moyenne générale). Le seuil ouvre l'accès au concours écrit.",libre:"Candidat Bac Libre",nat:"Note National (75%)",reg:"Note Régional (25%)",coef:"Coeff. FST/EST",libMoy:"Moyenne Bac Libre",res:"Note de Présélection",fst:"Pondérée FST/EST",pdfT:"📄 Import Guide-Orientation.pdf (p. 35–42) :",pdfB:"Importer JSON Seuils PDF",ph:"Rechercher école ou ville...",allT:"Toutes filières",cols:["Établissement","Villes","Filière","2024","2025","2026","Statut / Comparaison"],ok:"✓ Compatible",no:"✗ Inférieur"},
+        proc:{t1:"📋 Procédures de Candidature (10 étapes)",t2:"🗂️ Checklist des Documents",sub:"Cochez les pièces prêtes (sauvegarde locale).",ma:"Dossier Maroc",ab:"Dossier Étranger",how:"Au Maroc :",tr:"Traduction / Légalisation :"},
+        lv:{t1:"🗣️ Certifications Linguistiques",c:"Pays :",r:"Niveaux :",p:"Préparation au Maroc :",s:"Site officiel →",t2:"🛂 Visa Étudiant pour Marocains",sub:"Vérifiez toujours les montants actualisés sur les sites consulaires.",au:"Autorité :",dc:"Documents & fonds :",fe:"Frais :",dl:"Délais :",af:"Après arrivée & renouvellement :",pt:"Portail consulaire →"},
+        bud:{t1:"💰 Coût des Études (Devise & MAD)",sub:"Estimations indicatives de démonstration.",c1:"Pays 1",c2:"Pays 2",it:["Frais univ./an :","Logement (10m) :","Nourriture (10m) :","Transport (10m) :","Assurance/an :","Visa + Vol A/R :","Perso (10m) :","Taux :"],tot:"Total annuel estimé :",mad:"MAD/an",t2:"⚖️ Comparateur d'Universités (max 4)",sub2:"Sélectionnez jusqu'à 4 établissements.",demo:"Démo",crit:"Critère",rows:[["Pays","country"],["Ville","city"],["Formation","program"],["Durée","duration"],["Diplôme","diploma"],["Admission","admission"],["Frais","tuition"],["Bourses","scholarships"],["Langue","language"],["Logement","housing"],["Coût de vie","livingCost"],["Débouchés","careers"]]},
+        dom:{qt:"🧭 Questionnaire d'Orientation",q1:"1. Activité favorite :",q2:"2. Environnement souhaité :",q3:"3. Point fort :",ch:"-- Choisir --",rec:"Domaines recommandés :",sc:"Établissements :",rq:"Conditions & compétences :",cr:"Débouchés :",q1o:[["maths","Maths / Algorithmique"],["sciences","Biologie / Santé"],["business","Économie / Stratégie"],["langues","Langues / Communication"],["creativite","Design / Architecture / Arts"]],q2o:[["tech","Tech / Labo / R&D"],["terrain","Terrain / Hôpitaux / Chantiers"],["leadership","Management / Diplomatie"],["humain","Enseignement / Droit / Social"]],q3o:[["logique","Logique technique"],["analyse","Analyse & décision"],["argumentation","Débat & rédaction"],["conception","Conception visuelle"]]},
+        dash:{title:"📂 Mon Espace & Suivi des Dossiers",sub:"Sauvegarde locale navigateur + export JSON.",exp:"⬇ Exporter JSON",addT:"+ Nouveau dossier",nPh:"Titre du dossier",cPh:"Pays",add:"Ajouter",my:"Mes Dossiers",emp:"Aucun dossier. Ajoutez-en un ci-dessus ou depuis Bourses/Destinations.",dl:"Échéance :",del:"Supprimer",fs:"★ Bourses favorites",op:"Ouvrir",fc:"🌍 Pays favoris",hs:"🕒 Historique",st:["À préparer","Dossier en cours","Dossier soumis","En attente de réponse","Accepté","Refusé"]},
+        foot:"ADOZEN · Jeunes Explorateurs · GS ESSALAM — Coaching scolaire & Orientation",src:"Sources : CursusSup, MESRSI Mabourse, Campus France, DAAD, MACECE, Chevening, EACEA, Tempus, YTB, CSC, MEXT, NIIED."
+      },
+      ar:{
+        brand:"يوني غايد المغرب · GS ESSALAM",tagline:"ADOZEN · المستكشفون الشباب",author:"الكوتش شنداد عبد القادر · أستاذ مبرز · SAOS.PROG.04",
+        verifiedDate:"تم التحقق في 11/12/2026",
+        nav:{home:"الرئيسية",scholarships:"المنح",destinations:"الوجهات",assistant:"المساعد الذكي",morocco:"عتبات المغرب",procedures:"المساطر والوثائق",languages:"اللغات والتأشيرة",budget:"الميزانية والمقارنة",domains:"التخصصات والتوجيه",dashboard:"فضائي الشخصي"},
+        disclaimer:"تنبيه: لا نضمن القبول أو المنحة. عتبات 2027 تُنشر رسمياً بعد الباكالوريا عبر cursussup.gov.ma.",
+        fullyFundedOnly:"المنح الممولة بالكامل فقط",searchPh:"ابحث عن منحة، دولة، أو مدرسة...",
+        save:"حفظ",saved:"تم الحفظ",createDossier:"إنشاء ملف",officialSource:"المصدر الرسمي",unverified:"بيانات قيد التحديث",demoTag:"بيانات تقديرية تجريبية",
+        pdfCover:{top1:"ADOZEN",top2:"المستكشفون الشباب · Jeunes Explorateurs",h1:"المواكبة المدرسية · Coaching scolaire",h2:"نحو رؤية مدرسية · Vers une vision scolaire",h3:"بقياس دقيق · Bien mesuré",h4:"لقيادة أفضل · Pour mieux piloter",c0:"COACH · الكوتش",c1:"شنداد عبد القادر · CHENDAD A.Kader",c2:"أستاذ مبرز · Prof. agrégé",c3:"SAOS.PROG.04"},
+        home:{title:"التوجيه ما بعد الباكالوريا، القبول الجامعي والمنح الدولية",sub:"مواكبة شاملة للطلبة المغاربة: العتبات الوطنية، +40 دولة، المنح الممولة 100%، الميزانية بالدرهم وتتبع الملفات.",cta1:"✨ المساعد الذكي",cta2:"🎓 منح ممولة 100%",cta3:"🧮 عتبات المغرب",kpi1:"برامج منح",kpi2:"دولة مغطاة",kpi3:"مجالات مهنية",kpi4:"ملفات نشطة",f1:"محرك المنح",f1d:"تصفية حسب الدولة والمستوى والتخصص والتمويل الكامل (15 معياراً).",f1b:"استكشاف",f2:"عتبات المغرب",f2d:"حاسبة 75% وطني + 25% جهوي وعتبات ENSA وENCG والطب وENSAM وENA وISCAE وENAM وISTP وISPITS.",f2b:"محاكاة",f3:"الميزانية والمقارنة",f3d:"قارن حتى 4 جامعات وقدّر التكلفة السنوية بالدرهم.",f3b:"قارن الآن"},
+        schol:{title:"🎓 المنح الدولية",sub:"شروط محققة خصيصاً للطلبة المغاربة.",allC:"كل الدول",allL:"كل المستويات",allF:"كل التخصصات",lvl:"المستويات",elig:"الأهلية للمغاربة:",ben:"المزايا:",dl:"آخر أجل:",src:"المصدر:",ver:"موثق",upd:"قيد التحديث",v15:"عرض 15 معياراً",sub15:"15 معياراً رسمياً",labels:["1. الاسم:","2. الدولة:","3. الجامعات المشاركة:","4. المستوى:","5. الأهلية للمغاربة:","6. المعدل المطلوب:","7. اللغات:","8. الوثائق:","9. المزايا المالية:","10. السفر/السكن/التأمين:","11. تاريخ الفتح:","12. آخر أجل:","13. الخطوات:","14. الرابط الرسمي:","15. المصدر والتحقق:"]},
+        dest:{title:"🌍 الوجهات الدولية",unit:"دولة",ph:"ابحث عن دولة...",ver:"موثق",upd:"قيد التحديث",p:"البوابة:",l:"اللغات:",f:"الرسوم:",btn:"الدليل الكامل",in:"الدراسة في",ma:"انطلاقاً من المغرب",pl:"بوابة القبول:",ll:"اللغات:",fl:"الرسوم الجامعية:",sl:"المنح:",vl:"التأشيرة والتمويل:",tr:"+ إنشاء ملف لـ"},
+        asst:{title:"🤖 المساعد الذكي للترشيح",sub:"تصنيف فرصك ضمن 3 فئات (أ، ب، ج).",avg:"معدل الباك / 20",track:"شعبة الباك",math:"نقطة الرياضيات /20",phys:"الفيزياء / المادة الأساسية",yr:"سنة الباك",cur:"المستوى الحالي",goal:"الهدف",bud:"الميزانية السنوية (درهم)",lng:"اللغات والشهادات",dip:"الشواهد المحصل عليها",go:"تحليل ملفي",warn:"الأهلية لا تضمن القبول النهائي أو المنحة.",empty:"املأ الاستمارة ثم اضغط على « تحليل ملفي ».",A:"أ. شروط القبول المعروفة مستوفاة",B:"ب. تتطلب شروطاً إضافية",C:"ج. أقل إتاحة / شروط غير مستوفاة",none:"لا توجد عناصر.",next:"← الخطوة:"},
+        ma:{title:"🧮 حاسبة ومؤشرات عتبات المغرب",sub:"صيغة CursusSup: 75% وطني + 25% جهوي (باك حر: المعدل العام). العتبة تفتح المباراة الكتابية فقط.",libre:"مترشح باك حر",nat:"الامتحان الوطني (75%)",reg:"الامتحان الجهوي (25%)",coef:"معامل FST/EST",libMoy:"معدل باك حر",res:"نقطة الانتقاء الأولي",fst:"الموزونة FST/EST",pdfT:"📄 مرجع Guide-Orientation.pdf (ص 35–42):",pdfB:"استيراد JSON للعتبات",ph:"ابحث عن مدرسة أو مدينة...",allT:"كل الشعب",cols:["المؤسسة","المدن","الشعبة","2024","2025","2026","الحالة / المقارنة"],ok:"✓ متوافق",no:"✗ أقل"},
+        proc:{t1:"📋 مساطر الترشيح (10 خطوات)",t2:"🗂️ قائمة الوثائق",sub:"ضع علامة على الوثائق الجاهزة (حفظ تلقائي).",ma:"ملف المغرب",ab:"ملف الخارج",how:"بالمغرب:",tr:"الترجمة / المصادقة:"},
+        lv:{t1:"🗣️ الشهادات اللغوية",c:"الدول:",r:"المستويات:",p:"التحضير بالمغرب:",s:"الموقع الرسمي ←",t2:"🛂 تأشيرة الطالب للمغاربة",sub:"تحقق دائماً من البوابات القنصلية الرسمية.",au:"الجهة:",dc:"الوثائق والتمويل:",fe:"الرسوم:",dl:"الآجال:",af:"بعد الوصول والتجديد:",pt:"البوابة القنصلية ←"},
+        bud:{t1:"💰 تكلفة الدراسة (بالعملة والدرهم)",sub:"تقديرات تجريبية استرشادية.",c1:"الدولة 1",c2:"الدولة 2",it:["الرسوم/سنة:","السكن (10 أشهر):","التغذية (10 أشهر):","النقل (10 أشهر):","التأمين/سنة:","التأشيرة + الطيران:","شخصية (10 أشهر):","الصرف:"],tot:"المجموع السنوي التقديري:",mad:"درهم/سنة",t2:"⚖️ مقارن الجامعات (حتى 4)",sub2:"اختر حتى 4 مؤسسات.",demo:"تجريبي",crit:"المعيار",rows:[["الدولة","country"],["المدينة","city"],["التكوين","program"],["المدة","duration"],["الشهادة","diploma"],["القبول","admission"],["الرسوم","tuition"],["المنح","scholarships"],["اللغة","language"],["السكن","housing"],["المعيشة","livingCost"],["الآفاق","careers"]]},
+        dom:{qt:"🧭 استبيان التوجيه السريع",q1:"1. النشاط المفضل:",q2:"2. بيئة العمل:",q3:"3. نقطة القوة:",ch:"-- اختر --",rec:"المجالات المقترحة:",sc:"المؤسسات:",rq:"الشروط والكفاءات:",cr:"الآفاق:",q1o:[["maths","الرياضيات / البرمجة"],["sciences","البيولوجيا / الصحة"],["business","الاقتصاد / الاستراتيجية"],["langues","اللغات / التواصل"],["creativite","التصميم / المعمار / الفنون"]],q2o:[["tech","المختبر / التكنولوجيا"],["terrain","الأوراش / المستشفيات"],["leadership","التسيير / الدبلوماسية"],["humain","التعليم / القانون"]],q3o:[["logique","المنطق التقني"],["analyse","التحليل واتخاذ القرار"],["argumentation","النقاش والتحرير"],["conception","التصميم البصري"]]},
+        dash:{title:"📂 فضائي الشخصي وتتبع الملفات",sub:"حفظ محلي في المتصفح + تصدير JSON.",exp:"⬇ تصدير JSON",addT:"+ ملف جديد",nPh:"اسم الملف",cPh:"الدولة",add:"إضافة",my:"ملفاتي",emp:"لا توجد ملفات بعد.",dl:"آخر أجل:",del:"حذف",fs:"★ المنح المفضلة",op:"فتح",fc:"🌍 الدول المفضلة",hs:"🕒 سجل النشاط",st:["قيد التحضير","ملف قيد الإعداد","تم إيداع الملف","في انتظار الرد","مقبول","مرفوض"]},
+        foot:"ADOZEN · المستكشفون الشباب · مؤسسة السلام GS ESSALAM — المواكبة والتوجيه المدرسي",src:"المصادر الرسمية: CursusSup، MESRSI Mabourse، Campus France، DAAD، MACECE، Chevening، EACEA، Tempus، YTB، CSC، MEXT، NIIED."
+      },
+      en:{
+        brand:"UniGuide Morocco · GS ESSALAM",tagline:"ADOZEN · Jeunes Explorateurs",author:"Coach CHENDAD A.Kader · Prof. agrégé · SAOS.PROG.04",
+        verifiedDate:"Verified 11/12/2026",
+        nav:{home:"Home",scholarships:"Scholarships",destinations:"Destinations",assistant:"Smart Assistant",morocco:"Morocco Cutoffs",procedures:"Procedures & Docs",languages:"Languages & Visa",budget:"Budget & Compare",domains:"Fields & Quiz",dashboard:"Dashboard"},
+        disclaimer:"Transparency: Admission and scholarships are never guaranteed. 2027 cutoffs publish after Bac results on cursussup.gov.ma.",
+        fullyFundedOnly:"Fully funded only",searchPh:"Search scholarship, country, school...",
+        save:"Save",saved:"Saved",createDossier:"Track",officialSource:"Official source",unverified:"Data to update",demoTag:"Indicative demo",
+        pdfCover:{top1:"ADOZEN",top2:"Jeunes Explorateurs",h1:"Coaching scolaire",h2:"Vers une vision scolaire",h3:"Bien mesuré",h4:"Pour mieux piloter",c0:"COACH",c1:"CHENDAD A.Kader",c2:"Prof. agrégé",c3:"SAOS.PROG.04"},
+        home:{title:"Post-Bac Orientation, Admissions & Global Scholarships",sub:"Complete guide for Moroccan students: cutoffs, 40+ countries, 100% funded scholarships, MAD budget & tracker.",cta1:"✨ Smart Assistant",cta2:"🎓 100% Funded",cta3:"🧮 Morocco Cutoffs",kpi1:"Scholarships",kpi2:"Countries",kpi3:"Career fields",kpi4:"Active files",f1:"Scholarship Engine",f1d:"Filter by country, level, field & full funding (15 official criteria).",f1b:"Explore",f2:"Morocco Cutoffs",f2d:"75% National + 25% Regional calculator & ENSA, ENSAM, FMP, ENCG, ENA, ISCAE, ENAM, ISTP, ISPITS.",f2b:"Simulate",f3:"Budget & Compare",f3d:"Compare up to 4 universities and estimate annual costs in MAD.",f3b:"Compare"},
+        schol:{title:"🎓 International Scholarships",sub:"Conditions verified for Moroccan citizens.",allC:"All countries",allL:"All levels",allF:"All fields",lvl:"Levels",elig:"Moroccan eligibility:",ben:"Benefits:",dl:"Deadline:",src:"Source:",ver:"Verified",upd:"To update",v15:"View 15 criteria",sub15:"15 official criteria",labels:["1. Name:","2. Country:","3. Universities:","4. Level:","5. Moroccan eligibility:","6. Min GPA:","7. Languages:","8. Documents:","9. Benefits:","10. Travel/Housing/Insurance:","11. Opens:","12. Deadline:","13. Steps:","14. Official link:","15. Source & check:"]},
+        dest:{title:"🌍 Study Destinations",unit:"countries",ph:"Filter country...",ver:"Verified",upd:"To update",p:"Portal:",l:"Languages:",f:"Tuition:",btn:"Full guide",in:"Study in",ma:"from Morocco",pl:"Admission portal:",ll:"Languages:",fl:"Tuition:",sl:"Scholarships:",vl:"Visa & funding:",tr:"+ Track application for"},
+        asst:{title:"🤖 Smart Application Assistant",sub:"Classify opportunities into Categories A, B, and C.",avg:"Bac Average / 20",track:"Bac Track",math:"Math /20",phys:"Physics / Key Subject",yr:"Bac Year",cur:"Current Level",goal:"Target",bud:"Annual Budget (MAD)",lng:"Languages & certs",dip:"Diplomas",go:"Analyze profile",warn:"Eligibility never guarantees admission or a scholarship.",empty:"Fill out the form and click Analyze profile.",A:"A. Known admission conditions met",B:"B. Additional conditions required",C:"C. Less accessible / unmet",none:"None.",next:"→ Next step:"},
+        ma:{title:"🧮 Moroccan Cutoffs Calculator",sub:"CursusSup formula: 75% National + 25% Regional (Bac Libre: Overall avg). Cutoff grants written exam access only.",libre:"Bac Libre candidate",nat:"National (75%)",reg:"Regional (25%)",coef:"FST/EST Coeff",libMoy:"Bac Libre Avg",res:"Preselection Score",fst:"Weighted FST/EST",pdfT:"📄 Guide-Orientation.pdf (p. 35–42):",pdfB:"Import Cutoffs JSON",ph:"Search school or city...",allT:"All tracks",cols:["Institution","Cities","Track","2024","2025","2026","Status / Match"],ok:"✓ Compatible",no:"✗ Below"},
+        proc:{t1:"📋 Application Procedures (10 Steps)",t2:"🗂️ Document Checklist",sub:"Check ready items (auto-saved).",ma:"Morocco",ab:"Abroad",how:"In Morocco:",tr:"Translation / Legalization:"},
+        lv:{t1:"🗣️ Language Certifications",c:"Countries:",r:"Levels:",p:"Prep in Morocco:",s:"Official site →",t2:"🛂 Student Visa for Moroccans",sub:"Always check official consular portals.",au:"Authority:",dc:"Documents & funds:",fe:"Fees:",dl:"Timeline:",af:"Post-arrival & renewal:",pt:"Consular portal →"},
+        bud:{t1:"💰 Study Cost Calculator (Local & MAD)",sub:"Indicative demo estimates.",c1:"Country 1",c2:"Country 2",it:["Tuition/yr:","Housing (10m):","Food (10m):","Transport (10m):","Insurance/yr:","Visa + Flight:","Personal (10m):","Rate:"],tot:"Estimated annual total:",mad:"MAD/yr",t2:"⚖️ University Comparator (max 4)",sub2:"Select up to 4 institutions.",demo:"Demo",crit:"Criterion",rows:[["Country","country"],["City","city"],["Program","program"],["Duration","duration"],["Degree","diploma"],["Admission","admission"],["Tuition","tuition"],["Scholarships","scholarships"],["Language","language"],["Housing","housing"],["Living cost","livingCost"],["Careers","careers"]]},
+        dom:{qt:"🧭 Quick Orientation Quiz",q1:"1. Favorite activity:",q2:"2. Work environment:",q3:"3. Natural strength:",ch:"-- Choose --",rec:"Recommended fields:",sc:"Institutions:",rq:"Requirements:",cr:"Careers:",q1o:[["maths","Math / Algorithms"],["sciences","Biology / Health"],["business","Economics / Strategy"],["langues","Languages / Media"],["creativite","Design / Architecture / Arts"]],q2o:[["tech","Tech / Lab / R&D"],["terrain","Field / Hospitals / Sites"],["leadership","Management / Diplomacy"],["humain","Teaching / Law / Social"]],q3o:[["logique","Technical logic"],["analyse","Analysis & decisions"],["argumentation","Debate & writing"],["conception","Visual design"]]},
+        dash:{title:"📂 My Dashboard & Tracker",sub:"Saved locally + JSON export.",exp:"⬇ Export JSON",addT:"+ New application",nPh:"Title",cPh:"Country",add:"Add",my:"My Applications",emp:"No applications yet.",dl:"Deadline:",del:"Delete",fs:"★ Saved Scholarships",op:"Open",fc:"🌍 Favorite Countries",hs:"🕒 History",st:["À préparer","Dossier en cours","Dossier soumis","En attente de réponse","Accepté","Refusé"]},
+        foot:"ADOZEN · Jeunes Explorateurs · GS ESSALAM — Academic Coaching & Orientation",src:"Sources: CursusSup, MESRSI Mabourse, Campus France, DAAD, MACECE, Chevening, EACEA, Tempus, YTB, CSC, MEXT, NIIED."
+      }
+    };
+
+    const AR_SCHOL = {
+      "erasmus-mundus":{name:"منح إيراسموس موندوس للماستر المشترك (EMJM)",country:"الاتحاد الأوروبي (عدة دول)",fundingType:"ممولة بالكامل",levels:["ماستر"],universities:"ائتلافات من 3 جامعات أوروبية وشريكة على الأقل (EACEA).",eligibilityMorocco:"مفتوحة للمغاربة حاملي الإجازة أو الماستر أو دبلوم مهندس دون حد للسن.",minGpa:"التميز الأكاديمي حسب كل برنامج.",languageReq:"إنجليزية B2/C1 (IELTS/TOEFL).",documents:["الإجازة/الهندسة + ترجمة","بيانات النقط","CV Europass","رسالة دافع","توصيتان","شهادة لغة","جواز سفر"],benefits:"إعفاء كامل من الرسوم + منحة شهرية للمعيشة.",travelHousingInsurance:"تشمل مساهمة السفر والتأشيرة والتأمين الصحي.",openDate:"أكتوبر–نونبر",deadline:"أكتوبر إلى يناير / 1 فبراير 2027",steps:["تصفح دليل EACEA","اختيار حتى 3 برامج","إيداع الملف عبر بوابة الائتلاف","مقابلة عن بُعد"],sourceName:"EACEA / Erasmus+"},
+      "eiffel":{name:"برنامج فرنسا للتميز إيفيل (France Excellence Eiffel)",country:"فرنسا",fundingType:"ممولة بالكامل",levels:["ماستر","دكتوراه"],universities:"الجامعات والمدارس العليا الفرنسية.",eligibilityMorocco:"للمغاربة فقط. السن ≤29 (ماستر) و≤35 (دكتوراه). لا تشمل الإجازة.",minGpa:"انتقاء للتميز من المؤسسة المستقبلة.",languageReq:"فرنسية أو إنجليزية (Campus France إلزامي).",documents:["جواز/CIN","CV","الشواهد","نقط آخر 3 سنوات","المشروع المهني","شهادة لغة"],benefits:"1,200 يورو/شهر (ماستر) أو 2,000 يورو/شهر (دكتوراه).",travelHousingInsurance:"السفر الدولي والداخلي والتأمين الصحي وعرض السكن.",openDate:"أكتوبر 2026",deadline:"06 يناير 2027 (إيداع المدارس)",steps:["اختيار تكوين مؤهل","طلب دعم المدرسة الفرنسية","إيداع المدرسة لدى Campus France","مسطرة Études en France"],sourceName:"Campus France"},
+      "stipendium-hungaricum":{name:"منحة ستبنديوم هنغاريكوم (Stipendium Hungaricum)",country:"هنغاريا",fundingType:"ممولة جزئياً / بشكل واسع",levels:["إجازة","ماستر","دكتوراه"],universities:"الجامعات الهنغارية الشريكة.",eligibilityMorocco:"المغرب شريك رسمي. التقديم عبر DreamApply وترشيح وزارة التعليم العالي MESRSI.",minGpa:"حسب كل برنامج جامعي.",languageReq:"إنجليزية أو هنغارية.",documents:["استمارة DreamApply","رسالة دافع","شهادة لغة","شواهد مترجمة للإنجليزية","شهادة طبية","جواز/CIN","ملف Mabourse"],benefits:"إعفاء كامل من الرسوم + 43,700 فورينت/شهر (إجازة/ماستر 2026/27).",travelHousingInsurance:"السكن والتأمين الصحي مشمولان؛ الطيران والتأشيرة غير مشمولين.",openDate:"نونبر/دجنبر",deadline:"15 يناير 2027 (المعتاد)",steps:["التسجيل على apply.stipendiumhungaricum.hu","إيداع الملف على mabourse.enssup.gov.ma","اختبارات الجامعة","النتائج النهائية"],sourceName:"Tempus & MESRSI"},
+      "turkiye-burslari":{name:"منحة الحكومة التركية (Türkiye Bursları)",country:"تركيا",fundingType:"ممولة بالكامل",levels:["إجازة","ماستر","دكتوراه"],universities:"الجامعات العمومية التركية (حتى 12 رغبة).",eligibilityMorocco:"مفتوحة للمغاربة. <21 إجازة، <30 ماستر، <35 دكتوراه.",minGpa:"إجازة ≥14/20؛ ماستر/دكتوراه ≥15/20؛ الطب ≥18/20.",languageReq:"سنة لغة تركية TÖMER مشمولة.",documents:["CIN/جواز","بيانات النقط","الشهادة","رسالة دافع","توصيات","مشروع بحث (دكتوراه)"],benefits:"الرسوم + منحة شهرية + سنة لغة تركية.",travelHousingInsurance:"السكن الجامعي والتأمين الصحي وتذكرة الطيران ذهاباً وإياباً.",openDate:"يناير",deadline:"فبراير 2027",steps:["التسجيل على TBBS","اختيار 12 برنامجاً","رفع الوثائق","المقابلة"],sourceName:"YTB Türkiye Bursları"},
+      "chevening":{name:"منح تشيفنينغ البريطانية (Chevening)",country:"المملكة المتحدة",fundingType:"ممولة بالكامل",levels:["ماستر"],universities:"الجامعات البريطانية (ماستر سنة واحدة).",eligibilityMorocco:"للمغاربة ذوي الإجازة + 2,800 ساعة (سنتان) خبرة مهنية + التزام بالعودة سنتين.",minGpa:"قبول ماستر بريطاني + قيادة.",languageReq:"شرط اللغة بالجامعة (IELTS).",documents:["الشواهد والنقط","توصيتان","4 مقالات قيادية","قبول غير مشروط"],benefits:"الرسوم الكاملة + راتب شهري للمعيشة.",travelHousingInsurance:"الطيران ذهاباً وإياباً ورسوم التأشيرة.",openDate:"غشت",deadline:"أكتوبر/نونبر (الدورة القادمة 2027)",steps:["2,800 ساعة خبرة","3 برامج ماستر","المقالات الـ 4","مقابلة السفارة بالرباط"],sourceName:"UK FCDO Chevening"},
+      "daad-morocco":{name:"منح داد الألمانية (DAAD — EPOS وتعاون المغرب)",country:"ألمانيا",fundingType:"ممولة بالكامل",levels:["ماستر","دكتوراه"],universities:"الجامعات الألمانية المعتمدة.",eligibilityMorocco:"للطلبة والباحثين المغاربة (EPOS، بحث، إشراف مشترك، Mabourse).",minGpa:"دعوة أستاذ مشرف للدكتوراه.",languageReq:"ألمانية (TestDaF) أو إنجليزية (IELTS/TOEFL).",documents:["استمارة DAAD","CV","مشروع","شواهد مترجمة","توصيات","دعوة مختبر"],benefits:"منحة شهرية (~992 يورو للماستر).",travelHousingInsurance:"التأمين الصحي وتعويض السفر.",openDate:"حسب البرنامج",deadline:"31 دجنبر 2026 (Mabourse) / متغير EPOS",steps:["تحديد البرنامج على daad.de","دعوة الأستاذ","الإيداع على DAAD/Mabourse"],sourceName:"DAAD & Mabourse"},
+      "fulbright-morocco":{name:"منحة فولبرايت المغرب (MACECE)",country:"الولايات المتحدة",fundingType:"ممولة بالكامل",levels:["ماستر","دكتوراه"],universities:"الجامعات الأمريكية المعتمدة.",eligibilityMorocco:"للمغاربة المقيمين بالمغرب مع التزام العودة.",minGpa:"التميز الأكاديمي.",languageReq:"TOEFL iBT / GRE حسب التخصص.",documents:["استمارة MACECE","نقط وشواهد مترجمة","3 توصيات","بيان شخصي","TOEFL/GRE"],benefits:"الرسوم الدراسية + منحة شهرية.",travelHousingInsurance:"الطيران والتأمين الصحي ASPE وتأشيرة J-1.",openDate:"حسب السلك",deadline:"15 دجنبر 2026 (دكتوراه) / راجع macece.ma",steps:["مراجعة macece.ma","اجتياز TOEFL/GRE","إرسال الملف","مقابلة بالرباط"],sourceName:"MACECE Rabat"},
+      "csc-china":{name:"منحة الحكومة الصينية (CSC)",country:"الصين",fundingType:"ممولة بالكامل",levels:["إجازة","ماستر","دكتوراه"],universities:"جامعات مجلس المنح الصيني.",eligibilityMorocco:"الصنف A (Mabourse: ماستر<35، دكتوراه<40) والصنف B (الجامعة). اختبار CSCA للإجازة 2027/28.",minGpa:"ملف جيد حسب الجامعة.",languageReq:"إنجليزية أو صينية HSK.",documents:["CampusChina","شواهد مترجمة","خطة دراسة","توصيتان","استمارة طبية","سجل عدلي","Mabourse للصنف A"],benefits:"الرسوم + 2,500–3,500 يوان/شهر.",travelHousingInsurance:"السكن والتأمين الطبي (الطيران غير مشمول غالباً بالثنائي).",openDate:"نونبر 2026",deadline:"18 يناير 2027 (Mabourse) / مارس (B)",steps:["اختيار A أو B","CampusChina","Mabourse للصنف A"],sourceName:"CSC & MESRSI"},
+      "mext-japan":{name:"منحة الحكومة اليابانية (MEXT)",country:"اليابان",fundingType:"ممولة بالكامل",levels:["إجازة","ماستر","دكتوراه"],universities:"الجامعات اليابانية المعتمدة.",eligibilityMorocco:"مسار السفارة بالرباط للمغاربة.",minGpa:"ملف + اختبارات كتابية + مقابلة بالرباط.",languageReq:"إنجليزية أو يابانية (+ سنة لغة).",documents:["استمارات MEXT","شواهد مترجمة","توصية","شهادة طبية","مشروع بحث"],benefits:"الرسوم الكاملة + منحة شهرية.",travelHousingInsurance:"تذكرة الطيران ذهاباً وإياباً.",openDate:"أبريل–ماي",deadline:"ماي (يُؤكد ربيع 2027)",steps:["تحميل الاستمارات من سفارة اليابان","إيداع الملف بالرباط","الاختبارات والمقابلة"],sourceName:"سفارة اليابان بالرباط"},
+      "gks-korea":{name:"منحة الحكومة الكورية (GKS)",country:"كوريا الجنوبية",fundingType:"ممولة بالكامل",levels:["إجازة","ماستر","دكتوراه"],universities:"جامعات NIIED.",eligibilityMorocco:"للمغاربة (حصة GKS-U 2027: مقعدان). مسار السفارة أو الجامعة.",minGpa:"≥ 80% أو أعلى 20%.",languageReq:"سنة لغة كورية إلزامية.",documents:["استمارات GKS","جوازات","شواهد بالأبوستيل","خطاب دافع","توصيات"],benefits:"الرسوم + سنة كورية + منحة شهرية.",travelHousingInsurance:"الطيران والتأمين الطبي.",openDate:"شتنبر (إجازة) / فبراير–مارس (ماستر/دكتوراه)",deadline:"فبراير–مارس 2027 (ماستر/دكتوراه)",steps:["اختيار المسار","studyinkorea.go.kr","المقابلة والانتقاء"],sourceName:"NIIED & سفارة كوريا"},
+      "canada-programs":{name:"منح التميز والإعفاء بكندا / كيبيك",country:"كندا",fundingType:"ممولة كلياً أو جزئياً",levels:["إجازة","ماستر","دكتوراه"],universities:"الجامعات الكندية وجامعات كيبيك.",eligibilityMorocco:"إعفاءات كيبيك via MESRSI أو منح فيدرالية كـ Vanier.",minGpa:"غير مؤكد لنداء موحد.",languageReq:"فرنسية (TEF/DELF) أو إنجليزية (IELTS).",documents:["قبول جامعي","نقط وشواهد","CV ومشروع"],benefits:"إعفاء الرسوم الإضافية أو منحة كاملة حسب النداء.",travelHousingInsurance:"متغير حسب البرنامج.",openDate:"قيد التحديث",deadline:"راجع mabourse.enssup.gov.ma",steps:["الحصول على قبول جامعي","متابعة Mabourse وEducanada","التقديم"],sourceName:"EduCanada & Mabourse"}
+    };
+
+    const AR_COUNTRIES = {"France":"فرنسا","Allemagne":"ألمانيا","Royaume-Uni":"المملكة المتحدة","Hongrie":"هنغاريا","Italie":"إيطاليا","Espagne":"إسبانيا","Belgique":"بلجيكا","Turquie":"تركيا","Portugal":"البرتغال","Pologne":"بولندا","Roumanie":"رومانيا","République tchèque":"التشيك","Slovaquie":"سلوفاكيا","Autriche":"النمسا","Suisse":"سويسرا","Pays-Bas":"هولندا","Suède":"السويد","Finlande":"فنلندا","Norvège":"النرويج","Danemark":"الدنمارك","Russie":"روسيا","Bulgarie":"بلغاريا","Grèce":"اليونان","Irlande":"إيرلندا","États-Unis":"الولايات المتحدة","Canada":"كندا","Brésil":"البرازيل","Argentine":"الأرجنتين","Chine":"الصين","Japon":"اليابان","Corée du Sud":"كوريا الجنوبية","Malaisie":"ماليزيا","Inde":"الهند","Indonésie":"إندونيسيا","Singapour":"سنغافورة","Thaïlande":"تايلاند","Arabie saoudite":"السعودية","Émirats arabes unis":"الإمارات","Qatar":"قطر","Australie":"أستراليا","Nouvelle-Zélande":"نيوزيلندا","Maroc":"المغرب","Maroc (Public)":"المغرب (عمومي)","Union Européenne (Multi-pays)":"الاتحاد الأوروبي"};
+    const AR_CONTINENTS = {"Tous":"الكل","Europe":"أوروبا","Amérique du Nord et du Sud":"أمريكا","Asie":"آسيا","Moyen-Orient":"الشرق الأوسط","Océanie":"أوقيانوسيا"};
+    const AR_DEST_DETAILS = {
+      fr:{portal:"Campus France المغرب",language:"الفرنسية (DELF B2/TCF)",tuitionEst:"170–3,879 يورو/سنة",scholarships:"إيفيل، منح السفارة",visa:"تأشيرة VLS-TS عبر TLScontact (~615 يورو/شهر)"},
+      de:{portal:"Uni-Assist / بوابات الجامعات",language:"الألمانية (TestDaF) أو الإنجليزية",tuitionEst:"0–350 يورو/فصل",scholarships:"DAAD، Deutschlandstipendium",visa:"تأشيرة D بالرباط + حساب مغلق Sperrkonto"},
+      uk:{portal:"UCAS / التقديم المباشر",language:"الإنجليزية (IELTS UKVI)",tuitionEst:"14,000–35,000+ £/سنة",scholarships:"Chevening، GREAT",visa:"Student Visa (CAS + IHS)"},
+      hu:{portal:"DreamApply + MESRSI",language:"الإنجليزية / الهنغارية",tuitionEst:"مجاني مع Stipendium",scholarships:"Stipendium Hungaricum",visa:"تأشيرة D سفارة هنغاريا بالرباط"},
+      it:{portal:"Universitaly.it",language:"الإيطالية / الإنجليزية",tuitionEst:"150–4,000 يورو/سنة",scholarships:"DSU، MAECI",visa:"Universitaly + تأشيرة D"},
+      es:{portal:"UNEDasiss",language:"الإسبانية (DELE B2)",tuitionEst:"800–3,500 يورو/سنة",scholarships:"MAEC-AECID، Carolina",visa:"تأشيرة قنصلية إسبانيا بالمغرب"},
+      be:{portal:"معادلة FWB + الجامعة",language:"الفرنسية / الهولندية",tuitionEst:"835–4,175 يورو/سنة",scholarships:"ARES",visa:"تأشيرة D + كفالة/حساب مغلق"},
+      tr:{portal:"TBBS / YÖS",language:"التركية / الإنجليزية",tuitionEst:"مجاني مع Türkiye Bursları",scholarships:"Türkiye Bursları",visa:"تأشيرة طالب بالرباط"},
+      us:{portal:"Common App / EducationUSA",language:"الإنجليزية (TOEFL/IELTS)",tuitionEst:"15,000–60,000 $/سنة",scholarships:"Fulbright MACECE",visa:"F-1 (I-20 + SEVIS + مقابلة البيضاء)"},
+      ca:{portal:"SRAM / بوابات الجامعات",language:"الفرنسية / الإنجليزية",tuitionEst:"15,000–45,000 CAD/سنة",scholarships:"إعفاءات كيبيك، Vanier",visa:"CAQ + تصريح IRCC"},
+      cn:{portal:"CampusChina / Mabourse",language:"الإنجليزية / الصينية",tuitionEst:"مجاني مع CSC",scholarships:"CSC",visa:"X1/X2 بالرباط"},
+      jp:{portal:"سفارة اليابان بالرباط (MEXT)",language:"اليابانية / الإنجليزية",tuitionEst:"مجاني مع MEXT",scholarships:"MEXT، JASSO",visa:"CoE + تأشيرة بالرباط"},
+      kr:{portal:"StudyInKorea.go.kr",language:"الكورية / الإنجليزية",tuitionEst:"مجاني مع GKS",scholarships:"GKS",visa:"D-2 بالرباط"}
+    };
+
+    const AR_THRESHOLDS = {
+      "ensa-pc":{school:"المدارس الوطنية للعلوم التطبيقية (ENSA)",city:"جميع مدن ENSA (13 مدرسة)",track:"العلوم الفيزيائية (PC)",y2026:"14.00",status:"تاريخياً 15.00–15.90؛ العتبة تفتح المباراة فقط"},
+      "ensa-svt":{school:"المدارس الوطنية للعلوم التطبيقية (ENSA)",city:"جميع مدن ENSA",track:"SVT / التقني والمهني",y2026:"15.00",status:"تاريخياً 16.00–16.50؛ نقطة أعلى للقبول النهائي"},
+      "ensa-sm":{school:"المدارس الوطنية للعلوم التطبيقية (ENSA)",city:"جميع مدن ENSA",track:"العلوم الرياضية أ و ب فقط",y2026:"12.00",status:"خاص بالعلوم الرياضية فقط"},
+      "ensam-pc":{school:"المدرسة الوطنية العليا للفنون والمهن (ENSAM)",city:"مكناس، البيضاء، الرباط",track:"PC، SVT والباك المهني",y2026:"14.50 – 16.00",status:"2025: 15.40–16.17 — راجع CursusSup"},
+      "ensam-sm":{school:"المدرسة الوطنية العليا للفنون والمهن (ENSAM)",city:"مكناس، البيضاء، الرباط",track:"العلوم الرياضية والتكنولوجية",y2026:"12.00 – 13.00",status:"2025: 12.25–12.50"},
+      "fmp-fmd":{school:"الطب والصيدلة وطب الأسنان (FMP/FMD)",city:"جميع الكليات العمومية",track:"جميع الشعب العلمية",y2026:"12.00 (رسمي)",status:"رسمي وزاري + مباراة كتابية"},
+      "encg-pc-svt":{school:"المدارس الوطنية للتجارة والتسيير (ENCG)",city:"جميع مدن ENCG",track:"PC و SVT",y2026:"13.80 – 14.00",status:"انتقاء + مباراة TAFEM"},
+      "encg-sm-eco":{school:"المدارس الوطنية للتجارة والتسيير (ENCG)",city:"جميع مدن ENCG",track:"الاقتصاد / SGC والعلوم الرياضية",y2026:"12.00",status:"مستقر منذ 2021 + TAFEM"},
+      "ena-rabat":{school:"الهندسة المعمارية — الرباط (ENA)",city:"الرباط",track:"العلمية والاقتصادية",y2026:"15.80",status:"خاص بـ ENA الرباط"},
+      "ena-fes":{school:"الهندسة المعمارية — فاس (ENA)",city:"فاس",track:"العلمية والاقتصادية",y2026:"15.21",status:"خاص بـ ENA فاس"},
+      "ena-agadir":{school:"الهندسة المعمارية — أكادير (ENA)",city:"أكادير",track:"العلمية والاقتصادية",y2026:"14.99",status:"خاص بـ ENA أكادير"},
+      "ena-tetouan":{school:"الهندسة المعمارية — تطوان (ENA)",city:"تطوان",track:"العلمية والاقتصادية",y2026:"14.75",status:"خاص بـ ENA تطوان"},
+      "ena-marrakech":{school:"الهندسة المعمارية — مراكش (ENA)",city:"مراكش",track:"العلمية والاقتصادية",y2026:"14.67",status:"خاص بـ ENA مراكش"},
+      "ena-oujda":{school:"الهندسة المعمارية — وجدة (ENA)",city:"وجدة",track:"العلمية والاقتصادية",y2026:"14.33",status:"خاص بـ ENA وجدة"},
+      "iscae-pc-tech":{school:"ISCAE الدار البيضاء (الإجازة)",city:"الدار البيضاء",track:"PC / STE-STM / SVT",y2026:"18.70 (PC) · 18.46 (Tech) · 18.10 (SVT)",status:"الأكثر انتقائية بالمغرب"},
+      "iscae-sm-eco":{school:"ISCAE الدار البيضاء (الإجازة)",city:"الدار البيضاء",track:"SM / الاقتصاد / SGC",y2026:"17.66 (SM) · 17.24 (Éco) · 17.08 (SGC)",status:"الباك الأجنبي 2026: 16.79"},
+      "enam-meknes":{school:"المدرسة الوطنية للفلاحة بمكناس (ENAM)",city:"مكناس",track:"PC / SVT / SM / الفلاحة",y2026:"16.43 (PC) · 15.90 (SVT) · 15.61 (SM)",status:"الفلاحة: 12.02"},
+      "istp":{school:"معاهد الأشغال العمومية (ISTP)",city:"مراكش، أكادير، فاس، وجدة",track:"العلمية والتقنية",y2026:"15.75 (مراكش) · 15.03 (أكادير) · 14.96 (فاس)",status:"وجدة: 14.87 (لوجستيك: 14.01)"},
+      "ispits":{school:"معاهد التمريض وتقنيات الصحة (ISPITS)",city:"المراكز الجهوية",track:"PC، SVT، SM",y2026:"11.70 – 17.90 حسب التخصص",status:"مثال 24/25: تخدير 15.5–17.9 · ممرض 13.3–14.8"},
+      "fst-est":{school:"FST & EST",city:"جميع الجهات",track:"العلمية والتقنية والاقتصادية",y2026:"ترتيب بالمعامل",status:"دون عتبة ثابتة"},
+      "cpge":{school:"الأقسام التحضيرية (CPGE)",city:"جميع المراكز",track:"MPSI، PCSI، TSI، ECS، ECT",y2026:"ترتيب e-CPGE",status:"حسب نقط المواد الأساسية"}
+    };
+
+    const AR_UNIS = {
+      um5:{name:"جامعة محمد الخامس (UM5) / EMI",country:"المغرب",city:"الرباط",program:"الهندسة / الطب / العلوم",duration:"5–6 سنوات",diploma:"دبلوم دولة / مهندس / دكتوراه",admission:"باك + CursusSup / CNC",tuition:"مجاني (عمومي)",scholarships:"منحتي (Minhaty)",language:"FR / AR / EN",housing:"الحي الجامعي / كراء (~1,800–3,000 درهم)",livingCost:"~3,000–4,500 درهم/شهر",careers:"القطاع العام، المجموعات الكبرى، البحث"},
+      saclay:{name:"جامعة باريس-ساكلي (Paris-Saclay)",country:"فرنسا",city:"باريس / جيف",program:"إجازة / ماستر علوم",duration:"3 سنوات (L) / سنتان (M)",diploma:"دبلوم LMD",admission:"Campus France",tuition:"2,895 € (L) / 3,941 € (M)",scholarships:"إيفيل، باريس-ساكلي",language:"FR / EN",housing:"CROUS (~350–550 €)",livingCost:"~950–1,250 €/شهر",careers:"البحث والتطوير، التكنولوجيا، أوروبا"},
+      tum:{name:"جامعة ميونخ التقنية (TUM)",country:"ألمانيا",city:"ميونخ",program:"بكالوريوس / ماستر هندسة",duration:"3 سنوات (B) / سنتان (M)",diploma:"Bachelor / Master",admission:"Uni-Assist + VPD + C1",tuition:"2,000–6,000 €/فصل (للتحقق)",scholarships:"DAAD",language:"DE / EN",housing:"سكن طلابي (~600–900 €)",livingCost:"~1,100–1,400 €/شهر",careers:"السيارات، الذكاء الاصطناعي، الهندسة"},
+      bme:{name:"جامعة بودابست للتكنولوجيا (BME)",country:"هنغاريا",city:"بودابست",program:"بكالوريوس / ماستر م. وهندسة",duration:"3.5–4 سنوات (B) / سنتان (M)",diploma:"B.Sc. / M.Sc. (EU)",admission:"باك + اختبار + MESRSI",tuition:"0 € مع Stipendium",scholarships:"Stipendium Hungaricum",language:"الإنجليزية",housing:"سكن جامعي (~250–450 €)",livingCost:"~600–850 €/شهر",careers:"أوروبا الوسطى، تكنولوجيا المعلومات"},
+      itu:{name:"جامعة إسطنبول التقنية (ITU)",country:"تركيا",city:"إسطنبول",program:"بكالوريوس / ماستر هندسة",duration:"4 سنوات (B) / سنتان (M)",diploma:"Bachelor / Master",admission:"SAT / YÖS / TBBS",tuition:"0 $ مع Türkiye Bursları",scholarships:"Türkiye Bursları",language:"TR / EN",housing:"KYK (~150–400 $)",livingCost:"~450–700 $/شهر",careers:"البناء، التكنولوجيا، الصناعة"},
+      mcgill:{name:"ماكجيل / بوليتكنيك مونتريال",country:"كندا",city:"مونتريال",program:"بكالوريوس / ماستر هندسة",duration:"4 سنوات (B) / سنتان (M)",diploma:"Bachelor / Master",admission:"ملف متميز + IELTS/TEF",tuition:"25,000–55,000 CAD/سنة",scholarships:"إعفاءات كيبيك",language:"EN / FR",housing:"إقامة جامعية (~800–1,300 CAD)",livingCost:"~1,500–2,100 CAD/شهر",careers:"أمريكا الشمالية، التكنولوجيا"}
+    };
+
+    const SCHOLARSHIPS = [
+      {id:"erasmus-mundus",name:"Erasmus Mundus Joint Masters (EMJM)",country:"Union Européenne (Multi-pays)",continent:"Europe",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Master"],fields:["Ingénierie","Informatique","Sciences","Économie","Sciences humaines","Santé"],universities:"Consortiums ≥ 3 universités européennes (EACEA).",eligibilityMorocco:"Marocains titulaires Licence/Master/Ingénieur, sans limite d'âge.",minGpa:"Excellence académique selon consortium.",languageReq:"Anglais B2/C1 (IELTS/TOEFL).",documents:["Licence + traduction","Relevés de notes","CV Europass","Lettre de motivation","2 recommandations","Certificat langue","Passeport"],benefits:"Exonération frais + allocation mensuelle complète.",travelHousingInsurance:"Voyage, visa et assurance couverts.",openDate:"Octobre–Novembre",deadline:"Oct–Jan / 1er Février 2027",steps:["Consulter catalogue EACEA","Choisir jusqu'à 3 masters","Déposer sur portail consortium","Entretien en ligne"],applyUrl:"https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",sourceName:"EACEA / Erasmus+",lastVerified:"11/12/2026",verified:true},
+      {id:"eiffel",name:"Programme France Excellence Eiffel",country:"France",continent:"Europe",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Master","Doctorat"],fields:["Ingénierie","Informatique","Sciences","Droit","Économie","Sciences politiques"],universities:"Universités & Grandes Écoles françaises.",eligibilityMorocco:"Marocains ≤ 29 ans (Master) / ≤ 35 ans (Doctorat). Pas de Licence.",minGpa:"Sélection d'excellence par l'école française.",languageReq:"Français ou Anglais + Études en France obligatoire.",documents:["Passeport/CIN","CV","Diplômes & classements","Relevés 3 ans","Projet pro","Langue"],benefits:"1 200 €/mois (Master) · 2 000 €/mois (Doctorat).",travelHousingInsurance:"Transport, assurance santé & offre logement inclus.",openDate:"Octobre 2026",deadline:"06 Janvier 2027 (dépôt écoles)",steps:["Cibler une formation","Contacter RI de l'école","Dépôt interne puis Campus France","Procédure EEF Maroc"],applyUrl:"https://www.campusfrance.org/fr/le-programme-de-bourses-france-excellence-eiffel",sourceName:"Campus France",lastVerified:"11/12/2026",verified:true},
+      {id:"stipendium-hungaricum",name:"Stipendium Hungaricum",country:"Hongrie",continent:"Europe",fundingType:"Partiellement / Largement financée",isFullyFunded:false,levels:["Licence","Master","Doctorat"],fields:["Ingénierie","Informatique","Santé","Économie","Commerce","Arts"],universities:"ELTE, BME, Debrecen, Szeged, Pécs, Semmelweis...",eligibilityMorocco:"Maroc Sending Partner officiel : DreamApply + nomination MESRSI (mabourse.enssup.gov.ma).",minGpa:"Selon programme DreamApply.",languageReq:"Anglais (IELTS/TOEFL) ou Hongrois.",documents:["Formulaire DreamApply","Lettre motivation","Langue","Diplômes traduits EN","Certificat médical","Passeport/CIN","Dossier Mabourse"],benefits:"Exonération frais + 43 700 HUF/mois (2026/27).",travelHousingInsurance:"Logement + assurance couverts. Vol & visa NON couverts.",openDate:"Novembre/Décembre",deadline:"15 Janvier 2027 (à confirmer)",steps:["Créer compte DreamApply (2 choix)","Déposer sur mabourse.enssup.gov.ma","Tests/entretiens","Résultats Tempus"],applyUrl:"https://stipendiumhungaricum.hu/",sourceName:"Tempus & MESRSI",lastVerified:"11/12/2026",verified:true},
+      {id:"turkiye-burslari",name:"Türkiye Bursları",country:"Turquie",continent:"Europe",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Licence","Master","Doctorat"],fields:["Ingénierie","Santé","Informatique","Commerce","Droit","Sciences humaines","Sciences politiques"],universities:"Universités publiques turques (12 vœux).",eligibilityMorocco:"Marocains : <21 ans (L), <30 (M), <35 (PhD).",minGpa:"L ≥ 14/20 · M/PhD ≥ 15/20 · Santé ≥ 18/20.",languageReq:"1 an TÖMER inclus.",documents:["CIN/Passeport","Relevés","Diplôme","Lettre motivation","Recommandations","Projet PhD"],benefits:"Frais + allocation mensuelle + 1 an turc TÖMER.",travelHousingInsurance:"Logement, assurance maladie et vol A/R couverts.",openDate:"Janvier",deadline:"Février 2027",steps:["Compte TBBS","12 vœux max","Pièces justificatives","Entretien"],applyUrl:"https://www.turkiyeburslari.gov.tr/",sourceName:"YTB Türkiye Bursları",lastVerified:"11/12/2026",verified:true},
+      {id:"chevening",name:"Chevening Scholarships",country:"Royaume-Uni",continent:"Europe",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Master"],fields:["Commerce","Droit","Sciences politiques","Économie","Ingénierie","Informatique"],universities:"Toutes universités UK (Master 1 an uniquement).",eligibilityMorocco:"Marocains avec Licence + ≥ 2 800 h (2 ans) d'expérience pro + retour 2 ans.",minGpa:"Offre Master UK + leadership.",languageReq:"Selon université UK (IELTS).",documents:["Diplômes & relevés","2 recommandations","4 essais","Offre inconditionnelle UK"],benefits:"Frais complets + allocation mensuelle.",travelHousingInsurance:"Vol A/R et frais visa étudiant couverts.",openDate:"Août (prochain été 2027)",deadline:"Octobre/Novembre",steps:["2 800 h expérience","3 Master UK","4 essais","Entretien Rabat"],applyUrl:"https://www.chevening.org/apply/",sourceName:"UK FCDO",lastVerified:"11/12/2026",verified:true},
+      {id:"daad-morocco",name:"DAAD (EPOS / Recherche & Coopération Maroc)",country:"Allemagne",continent:"Europe",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Master","Doctorat"],fields:["Ingénierie","Informatique","Sciences","Économie","Sciences humaines"],universities:"Universités publiques allemandes.",eligibilityMorocco:"Étudiants/chercheurs marocains (EPOS, recherche, Mabourse).",minGpa:"Solide + invitation prof pour PhD.",languageReq:"Allemand (TestDaF) ou Anglais (IELTS/TOEFL).",documents:["Formulaire DAAD","CV","Projet","Diplômes traduits","Recommandations","Invitation prof"],benefits:"Allocation mensuelle (~992 €/mois Master).",travelHousingInsurance:"Assurance maladie et voyage inclus.",openDate:"Variable",deadline:"31 Déc 2026 (Mabourse) / EPOS variable",steps:["Choisir programme","Invitation prof (PhD)","Dépôt DAAD/Mabourse"],applyUrl:"https://www.daad.de/en/studying-in-germany/scholarships/daad-funding-database/",sourceName:"DAAD & Mabourse",lastVerified:"11/12/2026",verified:true},
+      {id:"fulbright-morocco",name:"Fulbright Morocco (MACECE)",country:"États-Unis",continent:"Amérique du Nord et du Sud",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Master","Doctorat"],fields:["Ingénierie","Informatique","Économie","Commerce","Sciences politiques","Sciences humaines"],universities:"Universités américaines accréditées.",eligibilityMorocco:"Marocains résidant au Maroc avec engagement de retour.",minGpa:"Excellence académique.",languageReq:"TOEFL iBT / GRE selon filière.",documents:["Formulaire MACECE","Relevés traduits","3 recommandations","Personal Statement","TOEFL/GRE"],benefits:"Frais scolarité + allocation mensuelle.",travelHousingInsurance:"Vol, assurance ASPE et visa J-1 couverts.",openDate:"Variable",deadline:"15 Déc 2026 (PhD) / voir macece.ma",steps:["Consulter macece.ma","Passer TOEFL/GRE","Dossier en ligne","Entretien Rabat"],applyUrl:"https://macece.ma/",sourceName:"MACECE",lastVerified:"11/12/2026",verified:true},
+      {id:"csc-china",name:"Chinese Government Scholarship (CSC)",country:"Chine",continent:"Asie",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Licence","Master","Doctorat"],fields:["Ingénierie","Informatique","Commerce","Santé","Sciences"],universities:"Universités désignées CSC.",eligibilityMorocco:"Type A (Mabourse: M<35, PhD<40) & Type B (Université). Test CSCA Licence 2027/28.",minGpa:"Selon université.",languageReq:"Anglais ou Chinois HSK.",documents:["CampusChina","Diplômes traduits EN","Plan d'étude","2 recommandations","Médical","Casier","Mabourse si A"],benefits:"Frais + 2 500–3 500 CNY/mois.",travelHousingInsurance:"Logement & assurance couverts (vols souvent exclus Type A).",openDate:"Novembre 2026",deadline:"18 Jan 2027 (Mabourse) / Mars (B)",steps:["Type A ou B","CampusChina.org","Mabourse si Type A"],applyUrl:"https://www.campuschina.org/",sourceName:"CSC & MESRSI",lastVerified:"11/12/2026",verified:true},
+      {id:"mext-japan",name:"Bourse MEXT (Japon)",country:"Japon",continent:"Asie",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Licence","Master","Doctorat"],fields:["Ingénierie","Informatique","Sciences","Économie","Sciences humaines"],universities:"Universités japonaises habilitées.",eligibilityMorocco:"Marocains via Ambassade du Japon à Rabat.",minGpa:"Dossier + écrits + entretien Rabat.",languageReq:"Anglais ou Japonais (+1 an japonais).",documents:["Formulaires MEXT","Relevés traduits","Recommandation","Médical MEXT","Projet recherche"],benefits:"Exonération totale + allocation mensuelle.",travelHousingInsurance:"Vol A/R couvert.",openDate:"Avril–Mai",deadline:"Mai (cycle suivant printemps 2027)",steps:["Formulaires ma.emb-japan.go.jp","Dépôt Ambassade Rabat","Tests écrits & entretien"],applyUrl:"https://www.ma.emb-japan.go.jp/",sourceName:"Ambassade Japon Rabat",lastVerified:"11/12/2026",verified:true},
+      {id:"gks-korea",name:"Global Korea Scholarship (GKS)",country:"Corée du Sud",continent:"Asie",fundingType:"Entièrement financée",isFullyFunded:true,levels:["Licence","Master","Doctorat"],fields:["Ingénierie","Informatique","Commerce","Sciences","Arts"],universities:"Universités coréennes NIIED.",eligibilityMorocco:"Marocains (2 places GKS-U 2027). Embassy ou University Track.",minGpa:"≥ 80% / top 20%.",languageReq:"1 an coréen obligatoire.",documents:["Formulaires GKS","Passeports","Diplômes apostillés","Study Plan","Recommandations"],benefits:"Frais + 1 an coréen + allocation.",travelHousingInsurance:"Vol A/R & assurance médicale.",openDate:"Sept (U) / Fév–Mars (G)",deadline:"Fév–Mars 2027 (Master/PhD)",steps:["Embassy ou University Track","studyinkorea.go.kr","Entretien & sélection"],applyUrl:"https://www.studyinkorea.go.kr/",sourceName:"NIIED & Ambassade Corée",lastVerified:"11/12/2026",verified:true},
+      {id:"canada-programs",name:"Bourses & Exemptions Canada / Québec",country:"Canada",continent:"Amérique du Nord et du Sud",fundingType:"Entièrement ou Partiellement financée",isFullyFunded:false,levels:["Licence","Master","Doctorat"],fields:["Ingénierie","Informatique","Santé","Commerce","Sciences humaines"],universities:"Universités canadiennes & québécoises.",eligibilityMorocco:"Exemptions Québec via MESRSI ou bourses fédérales (Vanier).",minGpa:"Non vérifié pour appel unique.",languageReq:"Français (TEF/DELF) ou Anglais (IELTS).",documents:["Admission universitaire","Relevés","CV & projet"],benefits:"Exonération droits majorés ou bourse selon appel.",travelHousingInsurance:"Variable selon programme.",openDate:"À actualiser",deadline:"Consulter mabourse.enssup.gov.ma",steps:["Obtenir admission","Vérifier Mabourse & Educanada","Soumettre"],applyUrl:"https://www.educanada.ca/scholarships-bourses/index.aspx?lang=fra",sourceName:"EduCanada & MESRSI",lastVerified:"11/12/2026",verified:false}
+    ];
+
+    const DESTINATIONS = [
+      {id:"fr",name:"France",continent:"Europe",verified:true,portal:"Campus France Maroc",language:"Français (DELF B2/TCF)",tuitionEst:"170–3 879 €/an (exonérations possibles)",scholarships:"Eiffel, Ambassade",visa:"VLS-TS via TLScontact (~615 €/mois)",source:"https://www.maroc.campusfrance.org/"},
+      {id:"de",name:"Allemagne",continent:"Europe",verified:true,portal:"Uni-Assist / Universités",language:"Allemand (TestDaF) / Anglais",tuitionEst:"0–350 €/semestre (public)",scholarships:"DAAD, Deutschlandstipendium",visa:"Visa D Rabat + Sperrkonto",source:"https://rabat.diplo.de/"},
+      {id:"uk",name:"Royaume-Uni",continent:"Europe",verified:true,portal:"UCAS / Direct Master",language:"Anglais (IELTS UKVI)",tuitionEst:"14 000–35 000+ £/an",scholarships:"Chevening, GREAT",visa:"Student Visa (CAS + IHS)",source:"https://www.gov.uk/student-visa"},
+      {id:"hu",name:"Hongrie",continent:"Europe",verified:true,portal:"DreamApply + MESRSI",language:"Anglais / Hongrois",tuitionEst:"0 € si Stipendium Hungaricum",scholarships:"Stipendium Hungaricum",visa:"Visa D Ambassade Rabat",source:"https://stipendiumhungaricum.hu/"},
+      {id:"it",name:"Italie",continent:"Europe",verified:true,portal:"Universitaly.it",language:"Italien / Anglais",tuitionEst:"150–4 000 €/an (ISEE)",scholarships:"DSU, MAECI",visa:"Universitaly + Visa D",source:"https://www.universitaly.it/"},
+      {id:"es",name:"Espagne",continent:"Europe",verified:true,portal:"UNEDasiss",language:"Espagnol (DELE B2)",tuitionEst:"800–3 500 €/an",scholarships:"MAEC-AECID, Carolina",visa:"Visa études Consulat Espagne",source:"https://unedasiss.uned.es/"},
+      {id:"be",name:"Belgique",continent:"Europe",verified:true,portal:"Équivalence FWB + Université",language:"Français / Néerlandais",tuitionEst:"835–4 175 €/an",scholarships:"ARES",visa:"Visa D + prise en charge",source:"https://www.studyinbelgium.be/"},
+      {id:"tr",name:"Turquie",continent:"Europe",verified:true,portal:"TBBS / YÖS",language:"Turc (TÖMER) / Anglais",tuitionEst:"0 $ si Türkiye Bursları",scholarships:"Türkiye Bursları",visa:"Visa étudiant Rabat",source:"https://www.turkiyeburslari.gov.tr/"},
+      ...["Portugal","Pologne","Roumanie","République tchèque","Slovaquie","Autriche","Suisse","Pays-Bas","Suède","Finlande","Norvège","Danemark","Russie","Bulgarie","Grèce","Irlande"].map(c=>({id:c.toLowerCase().replace(/\s+/g,'-'),name:c,continent:"Europe",verified:false,portal:"Portail national (À actualiser)",language:"Langue locale / Anglais",tuitionEst:"Données à actualiser",scholarships:"Erasmus Mundus / Bourses nationales",visa:"Visa D consulat compétent",source:"https://euraxess.ec.europa.eu/"})),
+      {id:"us",name:"États-Unis",continent:"Amérique du Nord et du Sud",verified:true,portal:"Common App / EducationUSA",language:"Anglais (TOEFL/IELTS/SAT)",tuitionEst:"15 000–60 000 $/an",scholarships:"Fulbright MACECE",visa:"Visa F-1 (I-20 + SEVIS + Casablanca)",source:"https://ma.usembassy.gov/"},
+      {id:"ca",name:"Canada",continent:"Amérique du Nord et du Sud",verified:true,portal:"SRAM / Universités",language:"Français / Anglais",tuitionEst:"15 000–45 000 CAD/an",scholarships:"Exemptions Québec, Vanier",visa:"CAQ + Permis IRCC",source:"https://www.educanada.ca/"},
+      {id:"br",name:"Brésil",continent:"Amérique du Nord et du Sud",verified:false,portal:"PEC-G / PEC-PG (À actualiser)",language:"Portugais",tuitionEst:"À vérifier",scholarships:"PEC-G / PEC-PG",visa:"VITEM IV Rabat",source:"https://www.gov.br/mre/"},
+      {id:"ar",name:"Argentine",continent:"Amérique du Nord et du Sud",verified:false,portal:"Inscription directe (À actualiser)",language:"Espagnol",tuitionEst:"Données à actualiser",scholarships:"À actualiser",visa:"Consulat Rabat",source:"https://www.cancilleria.gob.ar/"},
+      {id:"cn",name:"Chine",continent:"Asie",verified:true,portal:"CampusChina / Mabourse",language:"Anglais / Chinois HSK",tuitionEst:"0 $ si CSC",scholarships:"CSC",visa:"Visa X1/X2 Rabat",source:"https://www.campuschina.org/"},
+      {id:"jp",name:"Japon",continent:"Asie",verified:true,portal:"Ambassade Japon Rabat (MEXT)",language:"Japonais / Anglais",tuitionEst:"0 ¥ si MEXT",scholarships:"MEXT, JASSO",visa:"CoE + Visa Rabat",source:"https://www.ma.emb-japan.go.jp/"},
+      {id:"kr",name:"Corée du Sud",continent:"Asie",verified:true,portal:"StudyInKorea.go.kr",language:"Coréen / Anglais",tuitionEst:"0 $ si GKS",scholarships:"GKS",visa:"Visa D-2 Rabat",source:"https://www.studyinkorea.go.kr/"},
+      ...["Malaisie","Inde","Indonésie","Singapour","Thaïlande"].map(c=>({id:c.toLowerCase(),name:c,continent:"Asie",verified:false,portal:"Portails universités (À actualiser)",language:"Anglais / Locale",tuitionEst:"Données à actualiser",scholarships:"MTCP/ICCR/SINGA/KNB",visa:"Consulat compétent",source:"https://mabourse.enssup.gov.ma/"})),
+      ...["Arabie saoudite","Émirats arabes unis","Qatar"].map(c=>({id:c.toLowerCase().replace(/\s+/g,'-'),name:c,continent:"Moyen-Orient",verified:false,portal:"Study in Saudi / Portails univ.",language:"Arabe / Anglais",tuitionEst:"Variable (bourses mérite)",scholarships:"Bourses gouvernementales/univ.",visa:"Visa parrainé université",source:"https://studyinsaudi.moe.gov.sa/"})),
+      ...["Australie","Nouvelle-Zélande"].map(c=>({id:c.toLowerCase().replace(/\s+/g,'-'),name:c,continent:"Océanie",verified:false,portal:"Portails directs universités",language:"Anglais (IELTS)",tuitionEst:"Données à actualiser",scholarships:"Australia Awards / Univ.",visa:"Student Visa 500 / NZ",source:"https://www.studyaustralia.gov.au/"}))
+    ];
+
+    const MOROCCAN_THRESHOLDS = [
+      {id:"ensa-pc",school:"ENSA (Réseau national — 13 écoles)",city:"Tanger, Fès, Marrakech, Tétouan, Kénitra, Agadir, Oujda, Khouribga, Safi, El Jadida, Al Hoceima, Berrechid, Béni Mellal",track:"Sciences Physiques (PC)",y2024:"14.40 (2023: 14.50)",y2025:"14.00",y2026:"14.00 (Relayé)",status:"Historiquement 15.00–15.90 (2015–2022) ; seuil = écrit",numericRef:14.0},
+      {id:"ensa-svt",school:"ENSA (Réseau national — 13 écoles)",city:"Toutes villes ENSA",track:"SVT / Sciences & Tech / Bac Pro",y2024:"14.40 (2023: 15.00)",y2025:"15.00",y2026:"15.00 (Relayé)",status:"Historiquement 16.00–16.50 ; viser plus pour grandes villes",numericRef:15.0},
+      {id:"ensa-sm",school:"ENSA (Réseau national — 13 écoles)",city:"Toutes villes ENSA",track:"Sciences Mathématiques (SM A & B uniquement)",y2024:"12.00",y2025:"12.00",y2026:"12.00 (Relayé)",status:"Uniquement Sciences Maths (accès écrit)",numericRef:12.0},
+      {id:"ensam-pc",school:"ENSAM (Meknès, Casablanca, Rabat)",city:"Meknès, Casablanca, Rabat",track:"PC, SVT & Bac Pro",y2024:"16.17 (2023: 16.25)",y2025:"15.40 – 16.17",y2026:"14.50 – 16.00",status:"Sources 2026 divergentes — vérifier CursusSup",numericRef:16.0},
+      {id:"ensam-sm",school:"ENSAM (Meknès, Casablanca, Rabat)",city:"Meknès, Casablanca, Rabat",track:"Sciences Maths (SM) & Technologies",y2024:"12.25",y2025:"12.25 – 12.50",y2026:"12.00 – 13.00",status:"Sources 2026 divergentes — vérifier CursusSup",numericRef:13.0},
+      {id:"fmp-fmd",school:"Médecine, Pharmacie & Dentaire (FMP/FMD)",city:"Toutes facultés publiques",track:"SM, PC, SVT, Agro",y2024:"13.00",y2025:"12.00",y2026:"12.00 (Officiel)",status:"Officiel ministériel + concours écrit",numericRef:12.0},
+      {id:"encg-pc-svt",school:"ENCG (Réseau national + TAFEM)",city:"Toutes villes ENCG",track:"PC & SVT (et Bac Pro)",y2024:"14.00",y2025:"14.00",y2026:"13.80 – 14.00",status:"Présélection + TAFEM écrit/oral",numericRef:14.0},
+      {id:"encg-sm-eco",school:"ENCG (Réseau national + TAFEM)",city:"Toutes villes ENCG",track:"Sciences Éco / SGC & SM",y2024:"12.00",y2025:"12.00",y2026:"12.00",status:"Stable depuis 2021 + TAFEM",numericRef:12.0},
+      {id:"ena-rabat",school:"ENA Architecture — Rabat",city:"Rabat",track:"Scientifique, Éco & Technique",y2024:"16.04",y2025:"14.92",y2026:"15.80",status:"Seuil propre ENA Rabat",numericRef:15.8},
+      {id:"ena-fes",school:"ENA Architecture — Fès",city:"Fès",track:"Scientifique, Éco & Technique",y2024:"15.22",y2025:"14.80",y2026:"15.21",status:"Seuil propre ENA Fès",numericRef:15.21},
+      {id:"ena-agadir",school:"ENA Architecture — Agadir",city:"Agadir",track:"Scientifique, Éco & Technique",y2024:"15.27",y2025:"14.86",y2026:"14.99",status:"Seuil propre ENA Agadir",numericRef:14.99},
+      {id:"ena-tetouan",school:"ENA Architecture — Tétouan",city:"Tétouan",track:"Scientifique, Éco & Technique",y2024:"14.98",y2025:"15.16",y2026:"14.75",status:"Seuil propre ENA Tétouan",numericRef:14.75},
+      {id:"ena-marrakech",school:"ENA Architecture — Marrakech",city:"Marrakech",track:"Scientifique, Éco & Technique",y2024:"15.20",y2025:"14.36",y2026:"14.67",status:"Seuil propre ENA Marrakech",numericRef:14.67},
+      {id:"ena-oujda",school:"ENA Architecture — Oujda",city:"Oujda",track:"Scientifique, Éco & Technique",y2024:"14.61",y2025:"14.69",y2026:"14.33",status:"Seuil propre ENA Oujda",numericRef:14.33},
+      {id:"iscae-pc-tech",school:"ISCAE Casablanca (Licence)",city:"Casablanca",track:"PC / STE-STM / SVT",y2024:"18.67 / 18.82 / 18.23",y2025:"18.59 / 18.44 / 18.14",y2026:"18.70 (PC) · 18.46 (Tech) · 18.10 (SVT)",status:"Très sélectif + écrit/oral",numericRef:18.1},
+      {id:"iscae-sm-eco",school:"ISCAE Casablanca (Licence)",city:"Casablanca",track:"SM / Éco / SGC / Mission",y2024:"17.97 / 17.44 / 17.42",y2025:"17.66 / 17.24 / 17.39",y2026:"17.66 (SM) · 17.24 (Éco) · 17.08 (SGC)",status:"Bac Étranger 2026 : 16.79",numericRef:17.08},
+      {id:"enam-meknes",school:"ENAM Meknès (Agriculture)",city:"Meknès",track:"PC / SVT / SM / Agronomie",y2024:"2023: 14.80 (12.09 Agro)",y2025:"16.43 (PC) · 15.90 (SVT) · 15.61 (SM)",y2026:"16.43 (PC) · 15.90 (SVT) · 12.02 (Agro)",status:"Mission : 15.79",numericRef:15.61},
+      {id:"istp",school:"ISTP (Travaux Publics)",city:"Marrakech, Agadir, Fès, Oujda",track:"Scientifique & Technique",y2024:"—",y2025:"15.75 (Ke) · 15.03 (Ag) · 14.96 (Fès)",y2026:"14.87 (Oujda GC) · 14.01 (Log)",status:"Sélection sur dossier",numericRef:14.87},
+      {id:"ispits",school:"ISPITS (Infirmiers & Santé)",city:"Centres régionaux",track:"PC, SVT, SM (et Lettres)",y2024:"11.70 – 17.90",y2025:"Variable/option",y2026:"À actualiser",status:"Anesthésie 15.5–17.9 · Polyvalent 13.3–14.8",numericRef:13.3},
+      {id:"fst-est",school:"FST & EST",city:"Toutes régions",track:"Scientifique, Technique, Éco",y2024:"Classement",y2025:"Classement",y2026:"Classement par coeff.",status:"Pas de seuil fixe publié",numericRef:null},
+      {id:"cpge",school:"CPGE",city:"Centres nationaux",track:"MPSI, PCSI, TSI, ECS, ECT",y2024:"Classement",y2025:"Classement",y2026:"Classement e-CPGE",status:"Score pondéré matières",numericRef:null}
+    ];
+
+    const UNIVERSITIES_COMPARE = [
+      {id:"um5",name:"Univ. Mohammed V (UM5) / EMI",country:"Maroc",city:"Rabat",program:"Ingénierie / Médecine / Sciences",duration:"5–6 ans",diploma:"État / Ingénieur / Doctorat",admission:"Bac + CursusSup / CNC",tuition:"Gratuit (public)",scholarships:"Minhaty",language:"FR / AR / EN",housing:"Cité U / privé (~1 800–3 000 MAD)",livingCost:"~3 000–4 500 MAD/mois",careers:"Public, grands groupes, R&D",isDemo:false},
+      {id:"saclay",name:"Université Paris-Saclay",country:"France",city:"Paris / Gif",program:"Licence / Master Sciences",duration:"3 ans (L) / 2 ans (M)",diploma:"Diplôme LMD",admission:"Campus France",tuition:"2 895 € (L) / 3 941 € (M)",scholarships:"Eiffel, Paris-Saclay",language:"FR / EN",housing:"CROUS (~350–550 €)",livingCost:"~950–1 250 €/mois",careers:"R&D, Tech, Industrie EU",isDemo:true},
+      {id:"tum",name:"TU Munich (TUM)",country:"Allemagne",city:"Munich",program:"B.Sc. / M.Sc. Engineering",duration:"3 ans (B) / 2 ans (M)",diploma:"Bachelor / Master",admission:"Uni-Assist + VPD + C1",tuition:"2 000–6 000 €/sem. (à vérif.)",scholarships:"DAAD",language:"DE / EN",housing:"Studentenwerk (~600–900 €)",livingCost:"~1 100–1 400 €/mois",careers:"Auto, IA, Ingénierie DACH",isDemo:true},
+      {id:"bme",name:"BME Budapest",country:"Hongrie",city:"Budapest",program:"B.Sc. / M.Sc. IT & Eng.",duration:"3.5–4 ans (B) / 2 ans (M)",diploma:"B.Sc. / M.Sc. (EU)",admission:"Bac + test + MESRSI",tuition:"0 € si Stipendium",scholarships:"Stipendium Hungaricum",language:"Anglais",housing:"Dortoir (~250–450 €)",livingCost:"~600–850 €/mois",careers:"Europe centrale, IT",isDemo:true},
+      {id:"itu",name:"Istanbul Tech Univ. (ITU)",country:"Turquie",city:"Istanbul",program:"Bachelor / Master Eng.",duration:"4 ans (B) / 2 ans (M)",diploma:"Bachelor / Master",admission:"SAT / YÖS / TBBS",tuition:"0 $ si Türkiye Bursları",scholarships:"Türkiye Bursları",language:"TR / EN",housing:"KYK (~150–400 $)",livingCost:"~450–700 $/mois",careers:"BTP, Tech, Industrie",isDemo:true},
+      {id:"mcgill",name:"McGill / Polytechnique MTL",country:"Canada",city:"Montréal",program:"B.Eng. / M.Sc.",duration:"4 ans (B) / 2 ans (M)",diploma:"Bachelor / Master",admission:"Dossier élevé + IELTS/TEF",tuition:"25 000–55 000 CAD/an",scholarships:"Exemptions Québec",language:"EN / FR",housing:"Résidence (~800–1 300 CAD)",livingCost:"~1 500–2 100 CAD/mois",careers:"Amérique du Nord, Tech",isDemo:true}
+    ];
+
+    const BUDGET_DATA = {
+      "France":{currency:"EUR",madRate:10.7,tuitionYear:3879,rentMonth:550,foodMonth:280,transportMonth:45,insuranceYear:250,visaFee:50,flightRoundTrip:250,personalMonth:150,note:"Estimation hors Paris intra-muros (+ CVEC ~103 €).",arNote:"تقدير خارج وسط باريس (+ CVEC ~103 يورو)."},
+      "Allemagne":{currency:"EUR",madRate:10.7,tuitionYear:600,rentMonth:500,foodMonth:270,transportMonth:60,insuranceYear:1320,visaFee:75,flightRoundTrip:280,personalMonth:160,note:"Public gratuit hors contribution semestrielle. Sperrkonto requis.",arNote:"الجامعات العمومية مجانية غالباً؛ الحساب المغلق مطلوب."},
+      "Hongrie":{currency:"EUR",madRate:10.7,tuitionYear:0,rentMonth:320,foodMonth:200,transportMonth:15,insuranceYear:0,visaFee:60,flightRoundTrip:320,personalMonth:120,note:"Simulation boursier Stipendium Hungaricum.",arNote:"محاكاة مستفيد من منحة Stipendium Hungaricum."},
+      "Turquie":{currency:"USD",madRate:10.0,tuitionYear:0,rentMonth:250,foodMonth:180,transportMonth:25,insuranceYear:0,visaFee:60,flightRoundTrip:380,personalMonth:110,note:"Simulation boursier Türkiye Bursları.",arNote:"محاكاة مستفيد من Türkiye Bursları."},
+      "Canada":{currency:"CAD",madRate:7.2,tuitionYear:26000,rentMonth:950,foodMonth:400,transportMonth:95,insuranceYear:900,visaFee:150,flightRoundTrip:1200,personalMonth:250,note:"Estimation hors exemption Québec.",arNote:"تقدير تجريبي دون إعفاء كيبيك."},
+      "Royaume-Uni":{currency:"GBP",madRate:12.6,tuitionYear:20000,rentMonth:850,foodMonth:300,transportMonth:100,insuranceYear:776,visaFee:490,flightRoundTrip:250,personalMonth:220,note:"IHS ~776 £/an + visa élevés (couverts si Chevening).",arNote:"رسوم الصحة والتأشيرة مرتفعة (تغطيها Chevening)."},
+      "Maroc (Public)":{currency:"MAD",madRate:1.0,tuitionYear:500,rentMonth:1800,foodMonth:1200,transportMonth:250,insuranceYear:150,visaFee:0,flightRoundTrip:0,personalMonth:600,note:"Public marocain.",arNote:"المؤسسات العمومية المغربية."}
+    };
+
+    const CAREER_DOMAINS = [
+      {id:"ing",name:"Ingénierie",icon:"⚙️",tag:"PDF",schools:"ENSA, ENSAM, EMI, EHTP, INPT, TUM",req:"Bac SM/PC/STE — Maths & Physique",careers:"Ingénieur industriel, Énergie, Aéronautique, R&D",quizTags:["maths","tech","conception"]},
+      {id:"com",name:"Commerce et gestion",icon:"📊",tag:"PDF",schools:"ENCG, ISCAE, HEM, ESCA, IAE",req:"Bac Éco/SM/PC/SVT — TAFEM",careers:"Audit, Finance, Marketing, Supply Chain",quizTags:["business","leadership","analyse"]},
+      {id:"btp",name:"Bâtiment et génie civil",icon:"🏗️",tag:"PDF",schools:"EHTP, Hassania, ENA Architecture, ENSA, ISTP",req:"Bac SM/PC/STE — Géométrie & structures",careers:"Architecte, Ingénieur BTP, Urbaniste",quizTags:["maths","conception","terrain"]},
+      {id:"san",name:"Santé",icon:"🩺",tag:"PDF",schools:"FMP, FMD, ISPITS, UM6SS, UIASS",req:"Bac PC/SVT/SM — Rigueur scientifique",careers:"Médecin, Pharmacien, Dentiste, Infirmier",quizTags:["sciences","humain","rigueur"]},
+      {id:"it",name:"Informatique & Tech",icon:"💻",tag:"PDF",schools:"ENSIAS, 1337, INPT, ENSA, FST",req:"Bac SM/PC/Éco — Logique & anglais",careers:"Dev Full-Stack, IA, Data, Cybersécurité",quizTags:["tech","maths","logique"]},
+      {id:"drt",name:"Droit",icon:"⚖️",tag:"Élargi",schools:"FSJES, UIR, UEMF, Paris-Assas",req:"Rédaction & analyse juridique",careers:"Avocat, Juriste, Magistrat",quizTags:["redaction","argumentation","humain"]},
+      {id:"eco",name:"Économie",icon:"📈",tag:"Élargi",schools:"FSJES, UM6P FGSES, TSE",req:"Bac Éco/SM — Stats & modélisation",careers:"Économiste, Analyste, Banque",quizTags:["analyse","maths","business"]},
+      {id:"lng",name:"Langues",icon:"🌍",tag:"Élargi",schools:"FLSH, Roi Fahd Tanger",req:"Maîtrise multilingue",careers:"Enseignement, Diplomatie, Édition",quizTags:["langues","culture","redaction"]},
+      {id:"trd",name:"Traduction",icon:"🗣️",tag:"Élargi",schools:"Roi Fahd Tanger, ESIT, ISIT",req:"Arabe/Français/Anglais/Espagnol",careers:"Traducteur assermenté, Interprète",quizTags:["langues","redaction","rigueur"]},
+      {id:"comm",name:"Communication",icon:"📢",tag:"Élargi",schools:"ISIC Rabat, Écoles médias",req:"Expression & créativité digitale",careers:"Journalisme, RP, Stratégie digitale",quizTags:["creativite","langues","leadership"]},
+      {id:"shs",name:"Sciences humaines",icon:"🧠",tag:"Élargi",schools:"FLSH, FSE",req:"Esprit critique & recherche",careers:"Psychologie, Sociologie, RH",quizTags:["humain","culture","redaction"]},
+      {id:"pol",name:"Sciences politiques",icon:"🏛️",tag:"Élargi",schools:"UM6P FGSES, UIR, Sciences Po",req:"Géopolitique & langues",careers:"Diplomatie, ONG, Affaires publiques",quizTags:["argumentation","culture","leadership"]},
+      {id:"edu",name:"Éducation",icon:"🎓",tag:"Élargi",schools:"ENS, ESEF, FSE Rabat",req:"Pédagogie & vocation",careers:"Professeur, Ingénierie pédagogique",quizTags:["humain","langues","rigueur"]},
+      {id:"art",name:"Arts et design",icon:"🎨",tag:"Élargi",schools:"INBA Tétouan, ESAV Marrakech",req:"Portfolio & créativité",careers:"UX Design, Architecture d'intérieur, Cinéma",quizTags:["creativite","conception","culture"]},
+      {id:"trs",name:"Tourisme",icon:"✈️",tag:"Élargi",schools:"ISITT Tanger, BTS Hôtellerie",req:"Langues & gestion",careers:"Management hôtelier, Événementiel",quizTags:["langues","business","terrain"]}
+    ];
+
+    const AR_DOMAINS = {
+      ing:{name:"الهندسة",schools:"ENSA، ENSAM، EMI، EHTP، INPT",req:"باك علوم رياضية / فيزيائية",careers:"مهندس صناعي، طاقة، طيران، بحث"},
+      com:{name:"التجارة والتسيير",schools:"ENCG، ISCAE، HEM، ESCA",req:"باك اقتصاد/SM/PC — TAFEM",careers:"تدقيق، مالية، تسويق، سلاسل الإمداد"},
+      btp:{name:"البناء والهندسة المدنية",schools:"EHTP، الحسنية، ENA، ENSA، ISTP",req:"باك SM/PC — هندسة فضائية",careers:"مهندس معماري، بنيات، أشغال"},
+      san:{name:"الصحة والطب",schools:"FMP، FMD، ISPITS، UM6SS",req:"باك PC/SVT/SM — دقة علمية",careers:"طبيب، صيدلي، طبيب أسنان، ممرض"},
+      it:{name:"المعلوميات والتكنولوجيا",schools:"ENSIAS، 1337، INPT، ENSA، FST",req:"منطق خوارزمي وإنجليزية",careers:"برمجة، ذكاء اصطناعي، أمن سيبراني"},
+      drt:{name:"القانون",schools:"FSJES، UIR، UEMF",req:"تحليل قانوني وتعبير كتابي",careers:"محاماة، استشارة قانونية، قضاء"},
+      eco:{name:"الاقتصاد",schools:"FSJES، UM6P FGSES",req:"إحصاء ونمذجة اقتصادية",careers:"خبير اقتصادي، محلل مالي، بنوك"},
+      lng:{name:"اللغات",schools:"FLSH، مدرسة الملك فهد",req:"إتقان لغات متعددة",careers:"تعليم، دبلوماسية، نشر"},
+      trd:{name:"الترجمة",schools:"مدرسة الملك فهد بطنجة، ESIT",req:"عربية/فرنسية/إنجليزية/إسبانية",careers:"مترجم محلف، ترجمة فورية"},
+      comm:{name:"التواصل والإعلام",schools:"ISIC الرباط",req:"تعبير وإبداع رقمي",careers:"صحافة، علاقات عامة، رقمي"},
+      shs:{name:"العلوم الإنسانية",schools:"FLSH، FSE",req:"روح نقدية وبحث",careers:"علم النفس، علم الاجتماع، موارد بشرية"},
+      pol:{name:"العلوم السياسية",schools:"UM6P FGSES، UIR",req:"جيوسياسة ولغات",careers:"دبلوماسية، منظمات دولية"},
+      edu:{name:"التربية والتعليم",schools:"ENS، ESEF، FSE",req:"بيداغوجيا وتدريس",careers:"تدريس، هندسة بيداغوجية"},
+      art:{name:"الفنون والتصميم",schools:"INBA تطوان، ESAV مراكش",req:"ملف أعمال وإبداع",careers:"تصميم UX، ديكور، سينما"},
+      trs:{name:"السياحة والفندقة",schools:"ISITT طنجة، BTS",req:"لغات وتسيير",careers:"فندقة، سياحة، فعاليات دولية"}
+    };
+
+    const PROC_STEPS = [
+      {label:"1. Rechercher",title:"1. Rechercher une université",desc:"Utilisez les portails officiels (CursusSup, Campus France, DAAD, UCAS, StudyInKorea)."},
+      {label:"2. Accréditation",title:"2. Vérifier la reconnaissance",desc:"Vérifiez l'accréditation MESRSI (enssup.gov.ma) au Maroc et Anabin/CHEA à l'étranger."},
+      {label:"3. Prérequis",title:"3. Choisir la formation",desc:"Vérifiez la compatibilité avec votre Bac marocain et les niveaux de langue."},
+      {label:"4. Portail",title:"4. Créer son compte officiel",desc:"CursusSup (Massar), Études en France, Uni-Assist, DreamApply + Mabourse."},
+      {label:"5. Dossier",title:"5. Remplir le dossier",desc:"Saisir les notes exactes et ordonner les vœux avec cohérence."},
+      {label:"6. Pièces",title:"6. Soumettre les documents",desc:"Scans PDF 300 DPI + traductions assermentées + apostille."},
+      {label:"7. Frais",title:"7. Payer les frais",desc:"Gratuit (CursusSup, TBBS) ou frais portail (Campus France, Uni-Assist, UCAS)."},
+      {label:"8. Suivi",title:"8. Suivre & entretien",desc:"Vérifier e-mails/spams et préparer l'entretien pédagogique ou jury."},
+      {label:"9. Offre",title:"9. Répondre à l'offre",desc:"Confirmer impérativement dans le délai imposé (sinon place perdue)."},
+      {label:"10. Inscription & Visa",title:"10. Confirmer & lancer le visa",desc:"Dépôt du Bac original (Maroc) ou demande de visa étudiant (étranger)."}
+    ];
+    const AR_STEPS = [
+      {label:"1. البحث",title:"1. البحث عن الجامعة",desc:"استعمال البوابات الرسمية (CursusSup، Campus France، DAAD، UCAS)."},
+      {label:"2. الاعتراف",title:"2. التحقق من المعادلة",desc:"التأكد من اعتماد وزارة التعليم العالي (enssup.gov.ma) والسجلات الرسمية."},
+      {label:"3. الشروط",title:"3. اختيار التخصص",desc:"توافق شعبة الباكالوريا المغربية ومتطلبات اللغة."},
+      {label:"4. الحساب",title:"4. إنشاء الحساب الرسمي",desc:"CursusSup، Études en France، Uni-Assist، DreamApply + Mabourse."},
+      {label:"5. التعبئة",title:"5. تعبئة الملف بدقة",desc:"إدخال النقط المطابقة لكشوف النقط وترتيب الرغبات."},
+      {label:"6. الوثائق",title:"6. رفع الوثائق المترجمة",desc:"PDF واضح + ترجمة محلفة + أبوستيل."},
+      {label:"7. الرسوم",title:"7. أداء الرسوم",desc:"مجاني بـ CursusSup/TBBS أو مؤدى عنه بـ Campus France/Uni-Assist."},
+      {label:"8. التتبع",title:"8. تتبع الطلب والمقابلة",desc:"مراقبة البريد الإلكتروني والتحضير للمقابلة."},
+      {label:"9. العرض",title:"9. الرد داخل الأجل",desc:"تأكيد القبول داخل المهلة المحددة لتفادي إلغاء المقعد."},
+      {label:"10. التأشيرة",title:"10. التسجيل وطلب التأشيرة",desc:"إيداع الباك الأصلي (المغرب) أو طلب تأشيرة الطالب (الخارج)."}
+    ];
+
+    const DOCS = [
+      {id:"bac",name:"Diplôme du Baccalauréat",how:"Lycée / MENPS · Légalisation Moqataa / Apostille (La Haye).",tr:"Traduction assermentée hors zone francophone.",arN:"شهادة الباكالوريا (الأصل + نسخ)",arH:"الثانوية / المديرية · مصادقة أو أبوستيل عبر apostille.ma.",arT:"ترجمة محلفة خارج الدول الفرنكوفونية."},
+      {id:"notes",name:"Relevés de notes (Régional, National, Supérieur)",how:"Massar / Lycée ou secrétariat faculté.",tr:"Traduction assermentée EN/DE/etc.",arN:"كشوف النقط (الجهوي، الوطني، الجامعي)",arH:"مسار / الثانوية أو كتابة الكلية.",arT:"ترجمة محلفة إلزامية."},
+      {id:"id",name:"CIN & Passeport biométrique (>12 mois)",how:"passeport.ma + Annexe administrative.",tr:"Pas de traduction.",arN:"البطاقة الوطنية وجواز السفر البيومتري",arH:"passeport.ma + الملحقة الإدارية.",arT:"لا يحتاج ترجمة."},
+      {id:"photo",name:"Photos d'identité biométriques",how:"Photographe (35x45mm Schengen / 5x5cm US).",tr:"N/A",arN:"صور شمسية بيومترية",arH:"مصور محترف (35×45 مم لشنغن).",arT:"لا ينطبق."},
+      {id:"cv",name:"CV académique / Europass",how:"1 à 2 pages Word/Canva/Europass.",tr:"Langue du programme.",arN:"سيرة ذاتية أكاديمية / Europass",arH:"صفحة إلى صفحتين بدون أخطاء.",arT:"بلغة التكوين."},
+      {id:"lm",name:"Lettre de motivation / Study Plan",how:"Projet d'études structuré et personnalisé.",tr:"Langue d'enseignement.",arN:"رسالة الدافع / خطة الدراسة",arH:"مشروع دراسي واضح ومخصص.",arT:"بلغة التدريس."},
+      {id:"reco",name:"2 à 3 Lettres de recommandation",how:"Papier à en-tête + cachet établissement.",tr:"Anglais ou Français.",arN:"2 إلى 3 رسائل توصية",arH:"ورقة رسمية للمؤسسة مع الختم.",arT:"بالإنجليزية أو الفرنسية."},
+      {id:"lang",name:"Certificats de langue (IELTS, TOEFL, DELF, TestDaF)",how:"Institut Français, British Council, Amideast, Goethe.",tr:"Original officiel.",arN:"شهادات اللغة المعتمدة",arH:"المعهد الفرنسي، British Council، أميديست، غوته.",arT:"الشهادة الأصلية."},
+      {id:"trad",name:"Traductions assermentées & Apostille / MAE",how:"Traducteur assermenté (ATAJ) + apostille.ma / MAE Rabat.",tr:"Obligatoire hors francophonie.",arN:"الترجمة المحلفة والأبوستيل / الخارجية",arH:"مترجم محلف + apostille.ma / وزارة الخارجية بالرباط.",arT:"إلزامية خارج الفرنكوفونية."},
+      {id:"equiv",name:"Équivalence / Reconnaissance",how:"MESRSI (enssup.gov.ma) / ZAB / Anabin / ENIC-NARIC.",tr:"Selon pays.",arN:"شهادة المعادلة",arH:"وزارة التعليم العالي بالرباط أو ZAB/Anabin.",arT:"حسب الدولة."},
+      {id:"fin",name:"Justificatifs financiers / Bourse / Compte bloqué",how:"Relevés garants, prise en charge ou attestation bourse.",tr:"Souvent traduits pour visa.",arN:"الإثباتات المالية / المنحة / الحساب المغلق",arH:"كشوف بنكية للضامن أو شهادة المنحة.",arT:"تُترجم غالباً للتأشيرة."},
+      {id:"med",name:"Certificat médical & Casier judiciaire",how:"casierjudiciaire.justice.gov.ma + formulaire médical bourse.",tr:"Traduction assermentée EN.",arN:"شهادة طبية والسجل العدلي",arH:"casierjudiciaire.justice.gov.ma + نموذج المنحة.",arT:"ترجمة محلفة للإنجليزية."}
+    ];
+
+    const CERTS = [
+      {name:"DELF B2 / DALF C1-C2",lang:"Français",arL:"الفرنسية",usedIn:"France, Belgique, Suisse, Québec",req:"B2 (Licence) · C1 (Master)",prep:"Institut Français du Maroc",url:"https://www.france-education-international.fr/diplome/delf-tout-public"},
+      {name:"TCF (TP / DAP / Canada)",lang:"Français",arL:"الفرنسية",usedIn:"Campus France DAP, Canada",req:"B2 (≥400/699)",prep:"TV5MONDE & RFI Savoirs",url:"https://www.france-education-international.fr/test/tcf-tout-public"},
+      {name:"IELTS Academic / UKVI",lang:"Anglais",arL:"الإنجليزية",usedIn:"UK, Europe, Canada, Asie",req:"6.0–6.5 (L) · 6.5–7.5 (M)",prep:"British Council Morocco",url:"https://www.ielts.org/"},
+      {name:"TOEFL iBT",lang:"Anglais",arL:"الإنجليزية",usedIn:"USA (Fulbright), Canada, Europe",req:"80–100+ / 120",prep:"ETS & Amideast Morocco",url:"https://www.ets.org/toefl.html"},
+      {name:"Duolingo English Test",lang:"Anglais",arL:"الإنجليزية",usedIn:"USA, Canada, Europe (vérifier)",req:"105–125+ / 160",prep:"englishtest.duolingo.com",url:"https://englishtest.duolingo.com/"},
+      {name:"TestDaF / Goethe",lang:"Allemand",arL:"الألمانية",usedIn:"Allemagne, Autriche, Suisse",req:"TestDaF 4x4 / Goethe C1",prep:"Goethe-Institut Rabat & Casa",url:"https://www.testdaf.de/"},
+      {name:"HSK / TOPIK / JLPT / TÖMER",lang:"Asie / Turquie",arL:"آسيا / تركيا",usedIn:"Chine, Corée, Japon, Turquie",req:"Souvent 1 an financé par bourse",prep:"Confucius / Yunus Emre Rabat",url:"https://www.studyinkorea.go.kr/"}
+    ];
+
+    const VISAS = [
+      {c:"France",arC:"فرنسا",au:"Campus France → TLScontact",dc:"Accord EEF, passeport, France-Visas, ~615 €/mois ou bourse, hébergement.",fe:"Campus France + visa (~50 € tarif EEF)",dl:"2–5 semaines",af:"Validation VLS-TS (ANEF) sous 3 mois + Sécu + titre de séjour.",arDc:"موافقة EEF، جواز، موارد ~615 يورو/شهر أو منحة، سكن.",arAf:"تفعيل VLS-TS على ANEF داخل 3 أشهر + الضمان الاجتماعي.",url:"https://france-visas.gouv.fr/"},
+      {c:"Allemagne",arC:"ألمانيا",au:"Ambassade d'Allemagne à Rabat",dc:"Zulassung, Compte bloqué Sperrkonto ou bourse DAAD, assurance, apostille.",fe:"75 € (barème rabat.diplo.de)",dl:"4–12 semaines",af:"Anmeldung sous 14 jours + Aufenthaltstitel.",arDc:"رسالة القبول، حساب مغلق Sperrkonto أو منحة DAAD، تأمين، أبوستيل.",arAf:"تسجيل السكن Anmeldung داخل 14 يوماً + بطاقة الإقامة.",url:"https://rabat.diplo.de/"},
+      {c:"Royaume-Uni",arC:"المملكة المتحدة",au:"UKVI / VFS Global (Rabat/Casa)",dc:"CAS université, passeport, fonds (sauf Chevening), paiement IHS.",fe:"Frais Visa + IHS (gov.uk)",dl:"~3 semaines",af:"eVisa + enregistrement + NHS.",arDc:"وثيقة CAS، جواز، إثبات مالي (ما عدا Chevening)، تأمين IHS.",arAf:"eVisa + التسجيل بالجامعة + NHS.",url:"https://www.gov.uk/student-visa"},
+      {c:"Canada",arC:"كندا",au:"IRCC + VFS Biométrie",dc:"Lettre DLI + PAL/CAQ (Québec), preuves financières IRCC.",fe:"150 CAD + 85 CAD biométrie (+ CAQ)",dl:"6–14 semaines",af:"Permis d'études à l'aéroport + NAS + assurance.",arDc:"قبول DLI + شهادة PAL أو CAQ لكيبيك + إثباتات مالية.",arAf:"استلام تصريح الدراسة بالمطار + رقم NAS.",url:"https://www.canada.ca/fr/immigration-refugies-citoyennete/services/etudier-canada.html"},
+      {c:"États-Unis",arC:"الولايات المتحدة",au:"Consulat Général Casablanca",dc:"I-20 / DS-2019, DS-160, SEVIS I-901, preuves financières, entretien.",fe:"MRV + SEVIS (ustraveldocs.com/ma)",dl:"Selon rendez-vous",af:"Enregistrement SEVIS auprès du DSO sous 30 jours.",arDc:"I-20 / DS-2019، DS-160، وصل SEVIS، مقابلة الدار البيضاء.",arAf:"تسجيل SEVIS بالجامعة داخل 30 يوماً.",url:"https://ma.usembassy.gov/visas/"},
+      {c:"Hongrie / Turquie / Asie",arC:"هنغاريا / تركيا / آسيا",au:"Ambassades à Rabat",dc:"Lettre bourse + admission + médical/casier apostillé.",fe:"Souvent gratuit/réduit si boursier",dl:"2–6 semaines",af:"Carte de séjour étudiant (Ikamet/ARC/Residence Permit).",arDc:"رسالة المنحة + القبول + شهادة طبية/سجل عدلي بالأبوستيل.",arAf:"بطاقة إقامة الطالب داخل الأجل القانوني.",url:"https://diplomatie.ma/"}
+    ];
+
+    const AR_TRACK = {"Sciences Mathématiques A/B":"العلوم الرياضية أ/ب","Sciences Physiques (PC)":"العلوم الفيزيائية (PC)","SVT":"علوم الحياة والأرض (SVT)","Sciences Économiques / SGC":"الاقتصاد / التدبير","STE / STM":"التكنولوجيا (STE/STM)","Lettres & Sciences Humaines":"الآداب والعلوم الإنسانية","Bac Pro":"الباك المهني"};
+    const AR_LVL = {"2ème année Bac":"الثانية باكالوريا","Bachelier (Bac)":"حاصل على الباك","Bac+2":"باك+2","Licence (Bac+3)":"الإجازة","Master / Ingénieur":"الماستر / مهندس"};
+    const AR_GOAL = {"Licence":"الإجازة","Bachelor":"بكالوريوس","Master":"الماستر","Doctorat":"الدكتوراه"};
+    const STATUS_KEYS = ["À préparer","Dossier en cours","Dossier soumis","En attente de réponse","Accepté","Refusé"];
+
+    function App() {
+      const [lang, setLang] = useState(() => localStorage.getItem("ug_lang") || "fr");
+      const [tab, setTab] = useState("home");
+      const [menu, setMenu] = useState(false);
+
+      const [savedSchol, setSavedSchol] = useState(() => readLS("ug_saved_schol", []));
+      const [savedCty, setSavedCty] = useState(() => readLS("ug_saved_countries", []));
+      const [dossiers, setDossiers] = useState(() => readLS("ug_dossiers", []));
+      const [checkedDocs, setCheckedDocs] = useState(() => readLS("ug_docs", {}));
+      const [historyLog, setHistoryLog] = useState(() => readLS("ug_history", []));
+
+      const [profile, setProfile] = useState(() => readLS("ug_profile", {
+        bacAvg:"15.20",bacTrack:"Sciences Physiques (PC)",mathNote:"16",physicsNote:"15.5",bacYear:"2026",currentLevel:"2ème année Bac",diploma:"Baccalauréat",languages:"Français B2, Anglais B2",budgetMad:50000,goal:"Licence"
+      }));
+
+      const [scholQ, setScholQ] = useState("");
+      const [scholC, setScholC] = useState("Tous");
+      const [scholL, setScholL] = useState("Tous");
+      const [scholF, setScholF] = useState("Tous");
+      const [onlyFull, setOnlyFull] = useState(false);
+      const [modalSchol, setModalSchol] = useState(null);
+
+      const [destCont, setDestCont] = useState("Tous");
+      const [destQ, setDestQ] = useState("");
+      const [modalDest, setModalDest] = useState(null);
+
+      const [noteNat, setNoteNat] = useState(14.5);
+      const [noteReg, setNoteReg] = useState(15.5);
+      const [isLibre, setIsLibre] = useState(false);
+      const [libreMoy, setLibreMoy] = useState(14.5);
+      const [fstCoef, setFstCoef] = useState(1.0);
+      const [seuilTrack, setSeuilTrack] = useState("Tous");
+      const [seuilQ, setSeuilQ] = useState("");
+      const [customSeuils, setCustomSeuils] = useState(() => readLS("ug_custom_seuils", []));
+
+      const [asstRes, setAsstRes] = useState(null);
+      const [compIds, setCompIds] = useState(["um5","saclay","bme"]);
+      const [bud1, setBud1] = useState("France");
+      const [bud2, setBud2] = useState("Hongrie");
+      const [stepIdx, setStepIdx] = useState(0);
+      const [docMode, setDocMode] = useState("Étranger");
+      const [quiz, setQuiz] = useState({});
+      const [selDom, setSelDom] = useState(CAREER_DOMAINS[0]);
+      const [dTitle, setDTitle] = useState("");
+      const [dCty, setDCty] = useState("France");
+      const [dDate, setDDate] = useState("2027-01-15");
+
+      const t = I18N[lang] || I18N.fr;
+      const isAr = lang === "ar";
+      const trC = (c) => isAr ? (AR_COUNTRIES[c] || c) : c;
+      const getS = (s) => (!isAr || !AR_SCHOL[s.id]) ? s : { ...s, ...AR_SCHOL[s.id] };
+      const getD = (d) => !isAr ? d : { ...d, name:AR_COUNTRIES[d.name]||d.name, continent:AR_CONTINENTS[d.continent]||d.continent, ...(AR_DEST_DETAILS[d.id] || {portal:"بوابة وطنية (قيد التحديث)",language:"لغة البلد / الإنجليزية",tuitionEst:"قيد التحديث",scholarships:"إيراسموس / منح وطنية",visa:"تأشيرة D (قيد التحديث)"}) };
+      const getT = (r) => (!isAr || !AR_THRESHOLDS[r.id]) ? r : { ...r, ...AR_THRESHOLDS[r.id] };
+      const getU = (u) => (!u || !isAr || !AR_UNIS[u.id]) ? u : { ...u, ...AR_UNIS[u.id] };
+      const getDom = (d) => (!isAr || !AR_DOMAINS[d.id]) ? d : { ...d, ...AR_DOMAINS[d.id] };
+
+      useEffect(() => { localStorage.setItem("ug_lang", lang); document.documentElement.dir = isAr ? "rtl" : "ltr"; document.documentElement.lang = lang; }, [lang]);
+      useEffect(() => { localStorage.setItem("ug_saved_schol", JSON.stringify(savedSchol)); }, [savedSchol]);
+      useEffect(() => { localStorage.setItem("ug_saved_countries", JSON.stringify(savedCty)); }, [savedCty]);
+      useEffect(() => { localStorage.setItem("ug_dossiers", JSON.stringify(dossiers)); }, [dossiers]);
+      useEffect(() => { localStorage.setItem("ug_docs", JSON.stringify(checkedDocs)); }, [checkedDocs]);
+      useEffect(() => { localStorage.setItem("ug_profile", JSON.stringify(profile)); }, [profile]);
+      useEffect(() => { localStorage.setItem("ug_history", JSON.stringify(historyLog)); }, [historyLog]);
+      useEffect(() => { localStorage.setItem("ug_custom_seuils", JSON.stringify(customSeuils)); }, [customSeuils]);
+
+      const logEv = (m) => setHistoryLog(p => [{ date:new Date().toLocaleString(), msg:m }, ...p.slice(0,24)]);
+      const toggleSchol = (id, nm) => setSavedSchol(p => { const ex = p.includes(id); logEv((ex?"- ":"+ ")+nm); return ex?p.filter(x=>x!==id):[...p,id]; });
+      const toggleCty = (id, nm) => setSavedCty(p => { const ex = p.includes(id); logEv((ex?"- ":"+ ")+nm); return ex?p.filter(x=>x!==id):[...p,id]; });
+      const addDossier = (title, cty, dl) => { if(!title.trim()) return; setDossiers(p=>[{id:Date.now()+"",title:title.trim(),country:cty,deadline:dl||"—",status:"À préparer"},...p]); logEv("+ "+title); setDTitle(""); };
+
+      const runAsst = (e) => {
+        e.preventDefault();
+        const avg = parseFloat(profile.bacAvg)||0, bud = parseFloat(profile.budgetMad)||0, goal = profile.goal, lt = (profile.languages||"").toLowerCase();
+        const hasEN = lt.includes("ielts")||lt.includes("toefl")||lt.includes("b2")||lt.includes("c1"), hasFR = lt.includes("delf")||lt.includes("tcf")||lt.includes("français b2")||lt.includes("c1");
+        const A=[], B=[], C=[];
+        MOROCCAN_THRESHOLDS.forEach(raw => {
+          const it = getT(raw);
+          if(it.numericRef!==null){
+            if(avg >= it.numericRef+0.5) A.push({type:isAr?"مدرسة":"Maroc",title:`${it.school} (${it.track})`,reason:`${avg}/20 ≥ ${it.numericRef}/20`,action:isAr?"التحضير للمباراة":"Préparer concours"});
+            else if(avg >= it.numericRef-0.5) B.push({type:isAr?"مدرسة":"Maroc",title:`${it.school} (${it.track})`,reason:`${avg}/20 ≈ ${it.numericRef}/20`,action:isAr?"الترشح مع اختيارات بديلة":"Cibler + repli"});
+            else C.push({type:isAr?"مدرسة":"Maroc",title:`${it.school} (${it.track})`,reason:`${avg}/20 < ${it.numericRef}/20`,action:isAr?"بديل FST/EST":"Envisager FST/EST"});
+          }
+        });
+        SCHOLARSHIPS.forEach(rawS => {
+          const s = getS(rawS);
+          const okLvl = rawS.levels.some(l=>l.toLowerCase()===goal.toLowerCase()||(goal==="Bachelor"&&l==="Licence"));
+          if(!okLvl){ C.push({type:isAr?"منحة":"Bourse",title:s.name,reason:`${goal} ≠ ${s.levels.join("/")}`,action:isAr?"ملاءمة المستوى":"Adapter cycle"}); return; }
+          if(rawS.id==="turkiye-burslari"){
+            if(avg>=14) A.push({type:isAr?"منحة":"Bourse",title:s.name,reason:`${avg}/20 ≥ 14/20`,action:isAr?"التقديم عبر TBBS":"Postuler TBBS"});
+            else C.push({type:isAr?"منحة":"Bourse",title:s.name,reason:`${avg}/20 < 14/20`,action:isAr?"منح دون حد ثابت":"Autres bourses"});
+            return;
+          }
+          if(rawS.id==="chevening"||rawS.id==="eiffel"){ B.push({type:isAr?"منحة":"Bourse",title:s.name,reason:s.eligibilityMorocco,action:isAr?"استيفاء الشروط الخاصة":"Vérifier prérequis"}); return; }
+          if(hasEN || (rawS.country==="France"&&hasFR)) A.push({type:isAr?"منحة":"Bourse",title:s.name,reason:isAr?"المستوى واللغة متوافقان":"Profil cohérent",action:isAr?"تجهيز الوثائق":"Préparer dossier"});
+          else B.push({type:isAr?"منحة":"Bourse",title:s.name,reason:isAr?"مطلوب شهادة لغة":"Certificat langue requis",action:isAr?"اجتياز اختبار اللغة":"Passer test langue"});
+        });
+        ["France","Allemagne","Hongrie","Turquie","Canada","Royaume-Uni"].forEach(c=>{
+          const b = BUDGET_DATA[c];
+          const mad = (b.tuitionYear+(b.rentMonth+b.foodMonth+b.transportMonth+b.personalMonth)*10+b.insuranceYear+b.visaFee+b.flightRoundTrip)*b.madRate;
+          if(bud>=mad) A.push({type:isAr?"وجهة":"Destination",title:trC(c),reason:`~${Math.round(mad).toLocaleString()} MAD`,action:isAr?"إعداد ملف التأشيرة":"Procédure portail"});
+          else C.push({type:isAr?"وجهة":"Destination",title:trC(c),reason:`~${Math.round(mad).toLocaleString()} MAD > ${bud.toLocaleString()}`,action:isAr?"الاعتماد على منحة":"Viser une bourse"});
+        });
+        setAsstRes({A,B,C}); logEv(isAr?"تحليل المساعد الذكي":"Analyse Assistant IA");
+      };
+
+      const score = isLibre ? Number(libreMoy) : Number((0.75*noteNat + 0.25*noteReg).toFixed(2));
+      const fstScore = Number((score*fstCoef).toFixed(2));
+
+      const filtSchol = useMemo(() => SCHOLARSHIPS.filter(s => {
+        if(onlyFull && !s.isFullyFunded) return false;
+        if(scholC!=="Tous" && s.country!==scholC) return false;
+        if(scholL!=="Tous" && !s.levels.includes(scholL)) return false;
+        if(scholF!=="Tous" && !s.fields.includes(scholF)) return false;
+        if(scholQ.trim()){ const q=scholQ.toLowerCase(), l=getS(s); return s.name.toLowerCase().includes(q)||l.name.toLowerCase().includes(q)||s.country.toLowerCase().includes(q)||l.country.toLowerCase().includes(q); }
+        return true;
+      }), [scholQ,scholC,scholL,scholF,onlyFull,lang]);
+
+      const filtDest = useMemo(() => DESTINATIONS.filter(d => {
+        if(destCont!=="Tous" && d.continent!==destCont) return false;
+        if(destQ.trim()){ const q=destQ.toLowerCase(), a=(AR_COUNTRIES[d.name]||"").toLowerCase(); return d.name.toLowerCase().includes(q)||a.includes(q); }
+        return true;
+      }), [destCont,destQ]);
+
+      const filtThresholds = useMemo(() => [...MOROCCAN_THRESHOLDS,...customSeuils].filter(item => {
+        const tr = (item.track || "").toLowerCase();
+        if(seuilTrack==="Math" && !(tr.includes("math")||tr.includes("sm")||tr.includes("scientifique"))) return false;
+        if(seuilTrack==="PC" && !(tr.includes("pc")||tr.includes("physique")||tr.includes("scientifique"))) return false;
+        if(seuilTrack==="SVT" && !(tr.includes("svt")||tr.includes("scientifique"))) return false;
+        if(seuilTrack==="Éco" && !(tr.includes("éco")||tr.includes("eco")||tr.includes("sgc"))) return false;
+        if(seuilQ.trim()){ const q=seuilQ.toLowerCase(), l=getT(item); return (item.school||"").toLowerCase().includes(q)||(item.city||"").toLowerCase().includes(q)||(l.school||"").toLowerCase().includes(q)||(l.city||"").toLowerCase().includes(q); }
+        return true;
+      }), [customSeuils,seuilTrack,seuilQ,lang]);
+
+      const calcBud = (k) => { const b=BUDGET_DATA[k], loc=b.tuitionYear+(b.rentMonth+b.foodMonth+b.transportMonth+b.personalMonth)*10+b.insuranceYear+b.visaFee+b.flightRoundTrip; return {...b,loc,mad:Math.round(loc*b.madRate),dn:isAr?b.arNote:b.note}; };
+
+      const exportJson = () => {
+        const blob = new Blob([JSON.stringify({author:"Coach CHENDAD A.Kader (Prof. agrégé) — GS ESSALAM / ADOZEN",profile,savedSchol,savedCty,dossiers,checkedDocs,customSeuils},null,2)],{type:"application/json"});
+        const u=URL.createObjectURL(blob), a=document.createElement("a"); a.href=u; a.download="gs-essalam-uniguide-backup.json"; a.click(); URL.revokeObjectURL(u);
+      };
+
+      const importSeuils = (e) => {
+        const f=e.target.files[0]; if(!f) return;
+        const r=new FileReader();
+        r.onload=(ev)=>{
+          try{
+            const d=JSON.parse(ev.target.result);
+            if(Array.isArray(d)){
+              const cleaned = d.map((item, idx) => ({
+                id: item.id || `custom-${Date.now()}-${idx}`,
+                school: item.school || "Établissement",
+                city: item.city || "—",
+                track: item.track || "Toutes filières",
+                y2024: item.y2024 || "—",
+                y2025: item.y2025 || "—",
+                y2026: item.y2026 || "—",
+                status: item.status || "",
+                numericRef: typeof item.numericRef === "number" ? item.numericRef : null
+              }));
+              setCustomSeuils(cleaned);
+              alert("OK: "+cleaned.length);
+            }
+          }catch{ alert("JSON invalide"); }
+        };
+        r.readAsText(f);
+      };
+
+      const quizMatches = useMemo(() => {
+        const tags=Object.values(quiz); if(!tags.length) return [];
+        return CAREER_DOMAINS.map(d=>({...d,score:d.quizTags.filter(x=>tags.includes(x)).length})).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+      }, [quiz]);
+
+      const steps = isAr ? AR_STEPS : PROC_STEPS;
+      const locDom = getDom(selDom);
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          <div className="bg-slate-900 text-slate-200 text-xs py-2 px-4 flex flex-wrap justify-between gap-2">
+            <span>🛡️ {t.disclaimer}</span>
+            <span className="text-emerald-400 font-semibold">{t.verifiedDate}</span>
+          </div>
+
+          <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+              <button onClick={() => setTab("home")} className="flex items-center gap-3 text-start">
+                <GsEssalamLogo className="w-12 h-12 shrink-0" />
+                <div>
+                  <div className="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">{t.brand}</div>
+                  <div className="text-[11px] text-slate-500 hidden sm:block">{t.tagline}</div>
+                  <div className="text-[11px] font-bold text-lime-700 hidden md:block">{t.author}</div>
+                </div>
+              </button>
+              <div className="flex items-center gap-2">
+                <div className="inline-flex rounded-lg border bg-slate-50 p-0.5 text-xs font-semibold">
+                  {["fr","ar","en"].map(l=>(
+                    <button key={l} onClick={()=>setLang(l)} className={`px-2.5 py-1 rounded-md ${lang===l?"bg-blue-800 text-white":"text-slate-600"}`}>
+                      {l==="fr"?"FR":l==="ar"?"العربية":"EN"}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={()=>setTab("dashboard")} className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5">
+                  <span>📂 {t.nav.dashboard}</span><span className="bg-white/20 px-1.5 rounded-full">{dossiers.length}</span>
+                </button>
+                <button onClick={()=>setMenu(!menu)} className="lg:hidden p-2 rounded-lg border">☰</button>
+              </div>
+            </div>
+            <nav className={`border-t bg-slate-50/70 ${menu?"block":"hidden lg:block"}`}>
+              <div className="max-w-7xl mx-auto px-4 flex flex-wrap gap-1 py-1.5">
+                {Object.entries(t.nav).map(([k,lbl])=>(
+                  <button key={k} onClick={()=>{setTab(k);setMenu(false);}} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${tab===k?"bg-blue-800 text-white":"text-slate-600 hover:bg-slate-200"}`}>{lbl}</button>
+                ))}
+              </div>
+            </nav>
+          </header>
+
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 fade-in">
+
+            {tab==="home" && (
+              <div className="space-y-8">
+                <section className="relative overflow-hidden rounded-3xl bg-white border border-slate-300 shadow-xl p-6 sm:p-10 md:p-12 text-slate-900">
+                  <div className="flex items-center justify-between gap-4 pb-8 border-b border-slate-200">
+                    <GsEssalamLogo className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full ring-1 ring-slate-200 shadow-md" />
+                    <div className="text-center space-y-1.5 bg-white px-2">
+                      <div
+                        className="text-3xl sm:text-5xl font-black tracking-[0.2em] uppercase leading-none bg-clip-text text-transparent"
+                        style={{ backgroundImage: "linear-gradient(90deg, #D11988 0%, #EA7623 35%, #8BC53F 70%, #6BC4B8 100%)" }}
+                      >
+                        {t.pdfCover.top1}
+                      </div>
+                      <div
+                        className="text-base sm:text-xl font-bold tracking-wider bg-clip-text text-transparent"
+                        style={{ backgroundImage: "linear-gradient(90deg, #4AA89C 0%, #7BB632 55%, #EA7623 100%)" }}
+                      >
+                        {t.pdfCover.top2}
+                      </div>
+                      <div
+                        className="mx-auto w-20 h-1 rounded-full mt-2"
+                        style={{ backgroundImage: "linear-gradient(90deg, #D11988 0%, #EA7623 35%, #8BC53F 70%, #6BC4B8 100%)" }}
+                      ></div>
+                    </div>
+                    <GsEssalamLogo className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full ring-1 ring-slate-200 shadow-md" />
+                  </div>
+
+                  <div className="text-center my-8 sm:my-12 space-y-6">
+                    <div className="space-y-2">
+                      <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 leading-tight">
+                        {t.pdfCover.h1}
+                      </h2>
+                      <p className="text-sm sm:text-lg font-medium tracking-wide text-slate-600">
+                        {t.pdfCover.h2}
+                      </p>
+                    </div>
+
+                    <div className="max-w-xl mx-auto rounded-2xl bg-slate-50/80 border border-slate-300 px-6 py-6 sm:px-10 sm:py-7 shadow-sm space-y-2">
+                      <p className="text-xl sm:text-2xl font-extrabold uppercase tracking-[0.12em] text-slate-700">
+                        {t.pdfCover.h3}
+                      </p>
+                      <p className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-snug">
+                        {t.pdfCover.h4}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 border-t border-slate-200 space-y-4">
+                    <div className="flex flex-col sm:flex-row items-center sm:justify-between gap-3">
+                      <div className="hidden sm:block h-px w-16 bg-gradient-to-r from-slate-900 to-transparent"></div>
+                      <div className="text-start space-y-0.5">
+                        <div className="text-xs sm:text-sm font-black tracking-wider text-slate-950 uppercase">
+                          {t.pdfCover.c0}
+                        </div>
+                        <div className="text-xs sm:text-sm font-black tracking-wide text-slate-950">
+                          {t.pdfCover.c1}
+                        </div>
+                        <div className="text-xs sm:text-sm font-black tracking-wide text-slate-950">
+                          {t.pdfCover.c2}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <span className="inline-block text-[11px] font-bold tracking-[0.2em] text-slate-800 bg-slate-100 border border-slate-300 px-3 py-1 rounded-md">
+                        {t.pdfCover.c3}
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-800 to-emerald-700 text-white p-6 md:p-8 shadow-xl">
+                  <div className="max-w-3xl space-y-3">
+                    <h1 className="text-2xl md:text-3xl font-extrabold">{t.home.title}</h1>
+                    <p className="text-blue-100 text-sm">{t.home.sub}</p>
+                    <div className="flex flex-wrap gap-3 pt-2">
+                      <button onClick={()=>setTab("assistant")} className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-sm">{t.home.cta1}</button>
+                      <button onClick={()=>{setOnlyFull(true);setTab("scholarships");}} className="bg-white/15 hover:bg-white/25 text-white font-bold px-5 py-2.5 rounded-xl text-sm border border-white/25">{t.home.cta2}</button>
+                      <button onClick={()=>setTab("morocco")} className="bg-emerald-500/30 hover:bg-emerald-500/40 text-white font-bold px-5 py-2.5 rounded-xl text-sm border border-emerald-300/30">{t.home.cta3}</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {[
+                    {n:SCHOLARSHIPS.length+"+",l:t.home.kpi1,g:"scholarships",c:"border-blue-200 bg-blue-50/50"},
+                    {n:DESTINATIONS.length+"+",l:t.home.kpi2,g:"destinations",c:"border-emerald-200 bg-emerald-50/50"},
+                    {n:CAREER_DOMAINS.length,l:t.home.kpi3,g:"domains",c:"border-amber-200 bg-amber-50/50"},
+                    {n:dossiers.filter(d=>d.status!=="Accepté"&&d.status!=="Refusé").length,l:t.home.kpi4,g:"dashboard",c:"border-purple-200 bg-purple-50/50"}
+                  ].map((k,i)=>(
+                    <button key={i} onClick={()=>setTab(k.g)} className={`text-start p-5 rounded-2xl border ${k.c} hover:shadow-md transition`}>
+                      <div className="text-2xl font-extrabold">{k.n}</div><div className="text-xs text-slate-600 mt-1">{k.l}</div>
+                    </button>
+                  ))}
+                </section>
+
+                <section className="grid md:grid-cols-3 gap-5">
+                  {[{t:t.home.f1,d:t.home.f1d,b:t.home.f1b,g:"scholarships"},{t:t.home.f2,d:t.home.f2d,b:t.home.f2b,g:"morocco"},{t:t.home.f3,d:t.home.f3d,b:t.home.f3b,g:"budget"}].map((m,i)=>(
+                    <div key={i} className="bg-white rounded-2xl border p-6 flex flex-col justify-between shadow-sm">
+                      <div><h3 className="font-bold text-lg">{m.t}</h3><p className="text-sm text-slate-600 mt-2">{m.d}</p></div>
+                      <button onClick={()=>setTab(m.g)} className="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-blue-800 text-white text-xs font-bold">{m.b} {isAr?"←":"→"}</button>
+                    </div>
+                  ))}
+                </section>
+              </div>
+            )}
+
+            {tab==="scholarships" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-5 shadow-sm space-y-4">
+                  <div className="flex flex-wrap justify-between gap-3 items-center">
+                    <div><h2 className="text-2xl font-extrabold">{t.schol.title}</h2><p className="text-xs text-slate-500">{t.schol.sub}</p></div>
+                    <label className="flex items-center gap-2 bg-emerald-50 border-2 border-emerald-500 px-4 py-2 rounded-xl cursor-pointer font-bold text-sm">
+                      <input type="checkbox" checked={onlyFull} onChange={e=>setOnlyFull(e.target.checked)} className="w-4 h-4 accent-emerald-600" />
+                      <span>⭐ {t.fullyFundedOnly}</span>
+                    </label>
+                  </div>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                    <input value={scholQ} onChange={e=>setScholQ(e.target.value)} placeholder={t.searchPh} className="px-3 py-2 border rounded-xl" />
+                    <select value={scholC} onChange={e=>setScholC(e.target.value)} className="px-3 py-2 border rounded-xl bg-white"><option value="Tous">{t.schol.allC}</option>{[...new Set(SCHOLARSHIPS.map(s=>s.country))].map(c=><option key={c} value={c}>{trC(c)}</option>)}</select>
+                    <select value={scholL} onChange={e=>setScholL(e.target.value)} className="px-3 py-2 border rounded-xl bg-white"><option value="Tous">{t.schol.allL}</option>{["Licence","Master","Doctorat"].map(l=><option key={l} value={l}>{isAr?({"Licence":"الإجازة","Master":"الماستر","Doctorat":"الدكتوراه"}[l]):l}</option>)}</select>
+                    <select value={scholF} onChange={e=>setScholF(e.target.value)} className="px-3 py-2 border rounded-xl bg-white"><option value="Tous">{t.schol.allF}</option>{["Ingénierie","Informatique","Santé","Commerce","Économie","Droit","Sciences politiques","Sciences humaines","Arts"].map(f=><option key={f} value={f}>{f}</option>)}</select>
+                  </div>
+                </div>
+                <div className="grid md:grid-cols-2 gap-5">
+                  {filtSchol.map(rawS=>{ const s=getS(rawS), sv=savedSchol.includes(s.id); return (
+                    <div key={s.id} className="bg-white rounded-2xl border p-5 shadow-sm flex flex-col justify-between space-y-3">
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-start gap-2">
+                          <div>
+                            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${s.isFullyFunded?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}`}>{s.fundingType}</span>
+                            <h3 className="font-extrabold text-lg mt-1">{s.name}</h3>
+                            <p className="text-xs font-semibold text-blue-700">{s.country} · {t.schol.lvl}: {s.levels.join("، ")}</p>
+                          </div>
+                          <span className={`text-[10px] px-2 py-1 rounded font-bold ${s.verified?"bg-blue-50 text-blue-700":"bg-rose-50 text-rose-700"}`}>{s.verified?`${t.schol.ver} ${s.lastVerified}`:t.schol.upd}</span>
+                        </div>
+                        <p className="text-xs text-slate-600"><strong>{t.schol.elig}</strong> {s.eligibilityMorocco}</p>
+                        <p className="text-xs text-slate-600"><strong>{t.schol.ben}</strong> {s.benefits}</p>
+                        <div className="bg-slate-50 rounded-xl p-2 text-xs"><div><strong>📅 {t.schol.dl}</strong> {s.deadline}</div><div><strong>🏛️ {t.schol.src}</strong> {s.sourceName}</div></div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pt-2 border-t">
+                        <button onClick={()=>setModalSchol(rawS)} className="flex-1 bg-blue-800 text-white text-xs font-bold py-2 px-3 rounded-xl">{t.schol.v15}</button>
+                        <button onClick={()=>toggleSchol(s.id,s.name)} className={`px-3 py-2 rounded-xl text-xs font-bold border ${sv?"bg-amber-100 border-amber-400":"bg-white"}`}>{sv?"★ "+t.saved:"☆ "+t.save}</button>
+                        <button onClick={()=>{addDossier(s.name,s.country,"2027-01-15");setTab("dashboard");}} className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">+ {t.createDossier}</button>
+                      </div>
+                    </div>
+                  );})}
+                </div>
+                {modalSchol && (() => { const m=getS(modalSchol), lb=t.schol.labels; return (
+                  <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-3 text-xs">
+                      <div className="flex justify-between items-start border-b pb-2"><h3 className="text-lg font-extrabold">{m.name}</h3><button onClick={()=>setModalSchol(null)} className="px-3 py-1 bg-slate-100 rounded-lg font-bold">✕</button></div>
+                      <div className="grid sm:grid-cols-2 gap-2.5">
+                        <div className="p-2.5 bg-slate-50 rounded-xl"><strong>{lb[0]}</strong> {m.name}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl"><strong>{lb[1]}</strong> {m.country}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl sm:col-span-2"><strong>{lb[2]}</strong> {m.universities}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl"><strong>{lb[3]}</strong> {m.levels.join("، ")}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl"><strong>{lb[4]}</strong> {m.eligibilityMorocco}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl"><strong>{lb[5]}</strong> {m.minGpa}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl"><strong>{lb[6]}</strong> {m.languageReq}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl sm:col-span-2"><strong>{lb[7]}</strong><ul className="list-disc ps-5 mt-1">{m.documents.map((d,i)=><li key={i}>{d}</li>)}</ul></div>
+                        <div className="p-2.5 bg-emerald-50 rounded-xl"><strong>{lb[8]}</strong> {m.benefits}</div>
+                        <div className="p-2.5 bg-emerald-50 rounded-xl"><strong>{lb[9]}</strong> {m.travelHousingInsurance}</div>
+                        <div className="p-2.5 bg-amber-50 rounded-xl"><strong>{lb[10]}</strong> {m.openDate}</div>
+                        <div className="p-2.5 bg-amber-50 rounded-xl"><strong>{lb[11]}</strong> {m.deadline}</div>
+                        <div className="p-2.5 bg-slate-50 rounded-xl sm:col-span-2"><strong>{lb[12]}</strong><ol className="list-decimal ps-5 mt-1">{m.steps.map((x,i)=><li key={i}>{x}</li>)}</ol></div>
+                        <div className="p-2.5 bg-blue-50 rounded-xl"><strong>{lb[13]}</strong> <a href={m.applyUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline break-all">{m.applyUrl}</a></div>
+                        <div className="p-2.5 bg-blue-50 rounded-xl"><strong>{lb[14]}</strong> {m.sourceName} ({m.lastVerified})</div>
+                      </div>
+                    </div>
+                  </div>
+                );})()}
+              </div>
+            )}
+
+            {tab==="destinations" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-5 shadow-sm space-y-3">
+                  <h2 className="text-2xl font-extrabold">{t.dest.title} ({DESTINATIONS.length} {t.dest.unit})</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {["Tous","Europe","Amérique du Nord et du Sud","Asie","Moyen-Orient","Océanie"].map(c=>(
+                      <button key={c} onClick={()=>setDestCont(c)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${destCont===c?"bg-blue-800 text-white":"bg-slate-100"}`}>{isAr?(AR_CONTINENTS[c]||c):c}</button>
+                    ))}
+                    <input value={destQ} onChange={e=>setDestQ(e.target.value)} placeholder={t.dest.ph} className="ms-auto px-3 py-1.5 border rounded-xl text-xs" />
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filtDest.map(rawD=>{ const d=getD(rawD); return (
+                    <div key={d.id} className="bg-white rounded-2xl border p-4 shadow-sm flex flex-col justify-between">
+                      <div>
+                        <div className="flex justify-between items-center"><h3 className="font-extrabold">{d.name}</h3><span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${d.verified?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}`}>{d.verified?t.dest.ver:t.dest.upd}</span></div>
+                        <p className="text-[11px] text-slate-500">{d.continent}</p>
+                        <div className="mt-2 space-y-1 text-xs text-slate-600"><div><strong>{t.dest.p}</strong> {d.portal}</div><div><strong>{t.dest.l}</strong> {d.language}</div><div><strong>{t.dest.f}</strong> {d.tuitionEst}</div></div>
+                      </div>
+                      <div className="flex gap-2 mt-3 pt-2 border-t">
+                        <button onClick={()=>setModalDest(rawD)} className="flex-1 bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">{t.dest.btn}</button>
+                        <button onClick={()=>toggleCty(d.id,d.name)} className={`px-3 py-2 rounded-xl text-xs font-bold border ${savedCty.includes(d.id)?"bg-amber-100 border-amber-400":""}`}>{savedCty.includes(d.id)?"★":"☆"}</button>
+                      </div>
+                    </div>
+                  );})}
+                </div>
+                {modalDest && (() => { const d=getD(modalDest); return (
+                  <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-3 text-sm">
+                      <div className="flex justify-between items-start border-b pb-2"><h3 className="text-xl font-extrabold">{t.dest.in} {d.name} {t.dest.ma}</h3><button onClick={()=>setModalDest(null)} className="px-3 py-1 bg-slate-100 rounded-lg font-bold">✕</button></div>
+                      <div className="p-3 bg-slate-50 rounded-xl"><strong>{t.dest.pl}</strong> {d.portal}</div>
+                      <div className="p-3 bg-slate-50 rounded-xl"><strong>{t.dest.ll}</strong> {d.language}</div>
+                      <div className="p-3 bg-slate-50 rounded-xl"><strong>{t.dest.fl}</strong> {d.tuitionEst}</div>
+                      <div className="p-3 bg-emerald-50 rounded-xl"><strong>{t.dest.sl}</strong> {d.scholarships}</div>
+                      <div className="p-3 bg-blue-50 rounded-xl"><strong>{t.dest.vl}</strong> {d.visa}</div>
+                      <div className="p-3 bg-slate-50 rounded-xl text-xs"><strong>{t.officialSource}:</strong> <a href={d.source} target="_blank" rel="noreferrer" className="text-blue-700 underline">{d.source}</a></div>
+                      <button onClick={()=>{addDossier(d.name,d.name,"2027-02-01");setModalDest(null);setTab("dashboard");}} className="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">{t.dest.tr} {d.name}</button>
+                    </div>
+                  </div>
+                );})()}
+              </div>
+            )}
+
+            {tab==="assistant" && (
+              <div className="grid lg:grid-cols-12 gap-6">
+                <form onSubmit={runAsst} className="lg:col-span-5 bg-white rounded-2xl border p-5 shadow-sm space-y-3 h-fit text-xs">
+                  <h2 className="text-xl font-extrabold">{t.asst.title}</h2><p className="text-slate-500">{t.asst.sub}</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><label className="font-bold block mb-1">{t.asst.avg}</label><input type="number" step="0.01" min="0" max="20" value={profile.bacAvg} onChange={e=>setProfile({...profile,bacAvg:e.target.value})} className="w-full p-2 border rounded-xl" required /></div>
+                    <div><label className="font-bold block mb-1">{t.asst.track}</label><select value={profile.bacTrack} onChange={e=>setProfile({...profile,bacTrack:e.target.value})} className="w-full p-2 border rounded-xl bg-white">{Object.keys(AR_TRACK).map(b=><option key={b} value={b}>{isAr?AR_TRACK[b]:b}</option>)}</select></div>
+                    <div><label className="font-bold block mb-1">{t.asst.math}</label><input type="number" step="0.25" value={profile.mathNote} onChange={e=>setProfile({...profile,mathNote:e.target.value})} className="w-full p-2 border rounded-xl" /></div>
+                    <div><label className="font-bold block mb-1">{t.asst.phys}</label><input type="number" step="0.25" value={profile.physicsNote} onChange={e=>setProfile({...profile,physicsNote:e.target.value})} className="w-full p-2 border rounded-xl" /></div>
+                    <div><label className="font-bold block mb-1">{t.asst.yr}</label><input value={profile.bacYear} onChange={e=>setProfile({...profile,bacYear:e.target.value})} className="w-full p-2 border rounded-xl" /></div>
+                    <div><label className="font-bold block mb-1">{t.asst.cur}</label><select value={profile.currentLevel} onChange={e=>setProfile({...profile,currentLevel:e.target.value})} className="w-full p-2 border rounded-xl bg-white">{Object.keys(AR_LVL).map(n=><option key={n} value={n}>{isAr?AR_LVL[n]:n}</option>)}</select></div>
+                    <div><label className="font-bold block mb-1">{t.asst.goal}</label><select value={profile.goal} onChange={e=>setProfile({...profile,goal:e.target.value})} className="w-full p-2 border rounded-xl bg-white">{Object.keys(AR_GOAL).map(g=><option key={g} value={g}>{isAr?AR_GOAL[g]:g}</option>)}</select></div>
+                    <div><label className="font-bold block mb-1">{t.asst.bud}</label><input type="number" step="5000" value={profile.budgetMad} onChange={e=>setProfile({...profile,budgetMad:e.target.value})} className="w-full p-2 border rounded-xl" /></div>
+                  </div>
+                  <div><label className="font-bold block mb-1">{t.asst.lng}</label><input value={profile.languages} onChange={e=>setProfile({...profile,languages:e.target.value})} className="w-full p-2 border rounded-xl" /></div>
+                  <div><label className="font-bold block mb-1">{t.asst.dip}</label><input value={profile.diploma} onChange={e=>setProfile({...profile,diploma:e.target.value})} className="w-full p-2 border rounded-xl" /></div>
+                  <button type="submit" className="w-full bg-blue-800 text-white font-extrabold py-3 rounded-xl text-sm">{t.asst.go}</button>
+                </form>
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">⚠️ {t.asst.warn}</div>
+                  {!asstRes ? <div className="bg-white rounded-2xl border border-dashed p-10 text-center text-sm text-slate-500">{t.asst.empty}</div> : (
+                    <div className="space-y-4">
+                      {[{tt:t.asst.A,it:asstRes.A,bx:"border-emerald-300 bg-emerald-50/40",bg:"bg-emerald-600"},{tt:t.asst.B,it:asstRes.B,bx:"border-amber-300 bg-amber-50/40",bg:"bg-amber-500"},{tt:t.asst.C,it:asstRes.C,bx:"border-rose-200 bg-rose-50/40",bg:"bg-rose-600"}].map((s,i)=>(
+                        <div key={i} className={`rounded-2xl border p-4 space-y-2 ${s.bx}`}>
+                          <h3 className="font-extrabold text-sm">{s.tt} ({s.it.length})</h3>
+                          {!s.it.length ? <p className="text-xs text-slate-500">{t.asst.none}</p> : s.it.map((x,j)=>(
+                            <div key={j} className="bg-white rounded-xl p-3 border text-xs"><div className="flex justify-between font-bold"><span>{x.title}</span><span className={`px-2 py-0.5 rounded-full text-[10px] text-white ${s.bg}`}>{x.type}</span></div><div className="text-slate-600 mt-1">{x.reason}</div><div className="text-blue-800 font-semibold mt-1">{t.asst.next} {x.action}</div></div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {tab==="morocco" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-6 shadow-sm grid md:grid-cols-12 gap-6 items-center">
+                  <div className="md:col-span-7 space-y-3">
+                    <h2 className="text-xl font-extrabold">{t.ma.title}</h2><p className="text-xs text-slate-500">{t.ma.sub}</p>
+                    <label className="inline-flex items-center gap-2 text-xs font-bold"><input type="checkbox" checked={isLibre} onChange={e=>setIsLibre(e.target.checked)} /> {t.ma.libre}</label>
+                    {!isLibre ? (
+                      <div className="grid grid-cols-3 gap-3 text-xs">
+                        <div><label className="font-bold block mb-1">{t.ma.nat}</label><input type="number" step="0.01" min="0" max="20" value={noteNat} onChange={e=>setNoteNat(+e.target.value)} className="w-full p-2 border rounded-xl font-bold" /></div>
+                        <div><label className="font-bold block mb-1">{t.ma.reg}</label><input type="number" step="0.01" min="0" max="20" value={noteReg} onChange={e=>setNoteReg(+e.target.value)} className="w-full p-2 border rounded-xl font-bold" /></div>
+                        <div><label className="font-bold block mb-1">{t.ma.coef}</label><input type="number" step="0.05" min="0.5" max="1.6" value={fstCoef} onChange={e=>setFstCoef(+e.target.value)} className="w-full p-2 border rounded-xl" /></div>
+                      </div>
+                    ) : <div className="max-w-xs text-xs"><label className="font-bold block mb-1">{t.ma.libMoy}</label><input type="number" step="0.01" min="0" max="20" value={libreMoy} onChange={e=>setLibreMoy(+e.target.value)} className="w-full p-2 border rounded-xl font-bold" /></div>}
+                  </div>
+                  <div className="md:col-span-5 bg-gradient-to-br from-blue-900 to-emerald-700 text-white rounded-2xl p-5 text-center space-y-1">
+                    <div className="text-xs uppercase font-bold text-blue-100">{t.ma.res}</div>
+                    <div className="text-4xl font-extrabold">{score} / 20</div>
+                    <div className="text-xs text-emerald-200">{t.ma.fst} (×{fstCoef}) : <strong>{fstScore}</strong></div>
+                  </div>
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 text-xs">
+                  <strong>{t.ma.pdfT}</strong>
+                  <label className="bg-blue-800 text-white font-bold px-3 py-2 rounded-xl cursor-pointer">{t.ma.pdfB}<input type="file" accept=".json" onChange={importSeuils} className="hidden" /></label>
+                </div>
+                <div className="bg-white rounded-2xl border p-5 shadow-sm space-y-4">
+                  <div className="flex flex-wrap gap-3 text-xs">
+                    <input value={seuilQ} onChange={e=>setSeuilQ(e.target.value)} placeholder={t.ma.ph} className="flex-1 min-w-[220px] px-3 py-2 border rounded-xl" />
+                    <select value={seuilTrack} onChange={e=>setSeuilTrack(e.target.value)} className="px-3 py-2 border rounded-xl bg-white">
+                      <option value="Tous">{t.ma.allT}</option><option value="Math">Sciences Mathématiques (SM)</option><option value="PC">Sciences Physiques (PC)</option><option value="SVT">SVT</option><option value="Éco">Économie / SGC</option>
+                    </select>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-start text-xs border-collapse">
+                      <thead><tr className="bg-slate-100 border-b">{t.ma.cols.map((c,i)=><th key={i} className="p-3">{c}</th>)}</tr></thead>
+                      <tbody className="divide-y">
+                        {filtThresholds.map(raw=>{ const r=getT(raw), ok=r.numericRef!==null&&score>=r.numericRef; return (
+                          <tr key={r.id} className="hover:bg-slate-50">
+                            <td className="p-3 font-bold">{r.school}</td><td className="p-3 text-slate-600 max-w-[180px]">{r.city}</td><td className="p-3">{r.track}</td>
+                            <td className="p-3">{r.y2024}</td><td className="p-3">{r.y2025}</td><td className="p-3 font-bold text-blue-800">{r.y2026}</td>
+                            <td className="p-3">{r.numericRef!==null?<span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${ok?"bg-emerald-100 text-emerald-800":"bg-rose-100 text-rose-800"}`}>{ok?`${t.ma.ok} (${score} ≥ ${r.numericRef})`:`${t.ma.no} (${score} < ${r.numericRef})`}</span>:""}<div className="text-[10px] text-slate-500 mt-0.5">{r.status}</div></td>
+                          </tr>
+                        );})}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab==="procedures" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-6 shadow-sm space-y-4">
+                  <h2 className="text-2xl font-extrabold">{t.proc.t1}</h2>
+                  <div className="flex flex-wrap gap-2">{steps.map((s,i)=><button key={i} onClick={()=>setStepIdx(i)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${stepIdx===i?"bg-blue-800 text-white":"bg-slate-100"}`}>{s.label}</button>)}</div>
+                  <div className="bg-slate-50 rounded-2xl p-5 border text-sm"><h3 className="font-extrabold text-blue-900">{steps[stepIdx].title}</h3><p className="mt-1">{steps[stepIdx].desc}</p></div>
+                </div>
+                <div className="bg-white rounded-2xl border p-6 shadow-sm space-y-4">
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div><h2 className="text-xl font-extrabold">{t.proc.t2}</h2><p className="text-xs text-slate-500">{t.proc.sub}</p></div>
+                    <div className="inline-flex rounded-xl border p-1 bg-slate-50 text-xs font-bold">
+                      {["Maroc","Étranger"].map(m=><button key={m} onClick={()=>setDocMode(m)} className={`px-3 py-1.5 rounded-lg ${docMode===m?"bg-emerald-600 text-white":""}`}>{m==="Maroc"?t.proc.ma:t.proc.ab}</button>)}
+                    </div>
+                  </div>
+                  <div className="grid md:grid-cols-2 gap-3">
+                    {DOCS.filter(d=>docMode==="Étranger"||["bac","notes","id","photo","cv","lm"].includes(d.id)).map(d=>(
+                      <label key={d.id} className={`p-4 rounded-xl border cursor-pointer flex gap-3 text-xs ${checkedDocs[d.id]?"bg-emerald-50 border-emerald-400":"bg-white"}`}>
+                        <input type="checkbox" checked={!!checkedDocs[d.id]} onChange={()=>setCheckedDocs(p=>({...p,[d.id]:!p[d.id]}))} className="w-4 h-4 mt-1 accent-emerald-600" />
+                        <div><div className="font-extrabold">{isAr?d.arN:d.name}</div><div><strong>{t.proc.how}</strong> {isAr?d.arH:d.how}</div><div className="text-blue-800"><strong>{t.proc.tr}</strong> {isAr?d.arT:d.tr}</div></div>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab==="languages" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-6 shadow-sm space-y-4">
+                  <h2 className="text-2xl font-extrabold">{t.lv.t1}</h2>
+                  <div className="grid md:grid-cols-2 gap-4 text-xs">
+                    {CERTS.map((c,i)=>(
+                      <div key={i} className="p-4 rounded-xl border bg-slate-50 space-y-1">
+                        <div className="flex justify-between"><strong className="text-sm">{c.name}</strong><span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full font-bold">{isAr?c.arL:c.lang}</span></div>
+                        <p><strong>{t.lv.c}</strong> {c.usedIn}</p><p><strong>{t.lv.r}</strong> {c.req}</p><p><strong>{t.lv.p}</strong> {c.prep}</p>
+                        <a href={c.url} target="_blank" rel="noreferrer" className="text-blue-700 font-bold underline inline-block">{t.lv.s}</a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl border p-6 shadow-sm space-y-4">
+                  <h2 className="text-2xl font-extrabold">{t.lv.t2}</h2><p className="text-xs text-slate-500">{t.lv.sub}</p>
+                  <div className="grid md:grid-cols-2 gap-4 text-xs">
+                    {VISAS.map((v,i)=>(
+                      <div key={i} className="p-4 rounded-2xl border space-y-1.5">
+                        <h3 className="font-extrabold text-base text-blue-900">{isAr?v.arC:v.c}</h3>
+                        <p><strong>{t.lv.au}</strong> {v.au}</p><p><strong>{t.lv.dc}</strong> {isAr?v.arDc:v.dc}</p>
+                        <p><strong>{t.lv.fe}</strong> {v.fe}</p><p><strong>{t.lv.dl}</strong> {v.dl}</p>
+                        <p className="bg-emerald-50 text-emerald-800 p-2 rounded-lg"><strong>{t.lv.af}</strong> {isAr?v.arAf:v.af}</p>
+                        <a href={v.url} target="_blank" rel="noreferrer" className="text-blue-700 font-bold underline inline-block">{t.lv.pt}</a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab==="budget" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-6 shadow-sm space-y-4">
+                  <div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-2xl font-extrabold">{t.bud.t1}</h2><p className="text-xs text-slate-500">{t.bud.sub}</p></div><span className="bg-amber-100 text-amber-900 px-3 py-1 rounded-full text-xs font-bold">{t.demoTag}</span></div>
+                  <div className="grid md:grid-cols-2 gap-6 text-xs">
+                    {[{l:t.bud.c1,v:bud1,s:setBud1},{l:t.bud.c2,v:bud2,s:setBud2}].map((x,i)=>{ const r=calcBud(x.v); return (
+                      <div key={i} className="border rounded-2xl p-4 bg-slate-50 space-y-3">
+                        <div className="flex justify-between items-center"><strong>{x.l}</strong><select value={x.v} onChange={e=>x.s(e.target.value)} className="px-3 py-1.5 border rounded-xl bg-white font-bold">{Object.keys(BUDGET_DATA).map(k=><option key={k} value={k}>{trC(k)}</option>)}</select></div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>{t.bud.it[0]} <strong>{r.tuitionYear} {r.currency}</strong></div><div>{t.bud.it[1]} <strong>{r.rentMonth*10} {r.currency}</strong></div>
+                          <div>{t.bud.it[2]} <strong>{r.foodMonth*10} {r.currency}</strong></div><div>{t.bud.it[3]} <strong>{r.transportMonth*10} {r.currency}</strong></div>
+                          <div>{t.bud.it[4]} <strong>{r.insuranceYear} {r.currency}</strong></div><div>{t.bud.it[5]} <strong>{r.visaFee+r.flightRoundTrip} {r.currency}</strong></div>
+                          <div>{t.bud.it[6]} <strong>{r.personalMonth*10} {r.currency}</strong></div><div>{t.bud.it[7]} <strong>1 {r.currency}={r.madRate} MAD</strong></div>
+                        </div>
+                        <div className="bg-blue-900 text-white rounded-xl p-3 flex justify-between items-center"><span>{t.bud.tot}</span><div className="text-end"><div className="text-base font-extrabold">{r.loc.toLocaleString()} {r.currency}</div><div className="text-emerald-300 font-bold">≈ {r.mad.toLocaleString()} {t.bud.mad}</div></div></div>
+                        <p className="text-[11px] text-slate-500">{r.dn}</p>
+                      </div>
+                    );})}
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl border p-6 shadow-sm space-y-4">
+                  <div><h2 className="text-xl font-extrabold">{t.bud.t2}</h2><p className="text-xs text-slate-500">{t.bud.sub2}</p></div>
+                  <div className="flex flex-wrap gap-2">
+                    {UNIVERSITIES_COMPARE.map(raw=>{ const u=getU(raw), act=compIds.includes(u.id); return (
+                      <button key={u.id} onClick={()=>{if(act)setCompIds(p=>p.filter(x=>x!==u.id));else if(compIds.length<4)setCompIds(p=>[...p,u.id]);}} className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${act?"bg-blue-800 text-white":"bg-white"}`}>{act?"✓ ":"+ "}{u.name} {u.isDemo?`(${t.bud.demo})`:""}</button>
+                    );})}
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs border-collapse text-start">
+                      <thead><tr className="bg-slate-100 border-b"><th className="p-3 w-36">{t.bud.crit}</th>{compIds.map(id=>{const u=getU(UNIVERSITIES_COMPARE.find(x=>x.id===id));return u?<th key={id} className="p-3 text-blue-900">{u.name}</th>:null;})}</tr></thead>
+                      <tbody className="divide-y">{t.bud.rows.map(([lb,k])=><tr key={k}><td className="p-3 font-bold bg-slate-50">{lb}</td>{compIds.map(id=>{const u=getU(UNIVERSITIES_COMPARE.find(x=>x.id===id));return u?<td key={id} className="p-3 text-slate-600">{u[k]}</td>:null;})}</tr>)}</tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab==="domains" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-6 shadow-sm space-y-4">
+                  <h2 className="text-xl font-extrabold">{t.dom.qt}</h2>
+                  <div className="grid md:grid-cols-3 gap-4 text-xs">
+                    {[{k:"q1",l:t.dom.q1,o:t.dom.q1o},{k:"q2",l:t.dom.q2,o:t.dom.q2o},{k:"q3",l:t.dom.q3,o:t.dom.q3o}].map(q=>(
+                      <div key={q.k}><label className="font-bold block mb-1">{q.l}</label><select value={quiz[q.k]||""} onChange={e=>setQuiz({...quiz,[q.k]:e.target.value})} className="w-full p-2.5 border rounded-xl bg-white"><option value="">{t.dom.ch}</option>{q.o.map(([v,lb])=><option key={v} value={v}>{lb}</option>)}</select></div>
+                    ))}
+                  </div>
+                  {quizMatches.length>0 && <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4"><div className="text-xs font-extrabold text-emerald-900 mb-2">{t.dom.rec}</div><div className="flex flex-wrap gap-2">{quizMatches.map(raw=>{const m=getDom(raw);return <button key={m.id} onClick={()=>setSelDom(raw)} className="bg-white border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold">{m.icon} {m.name} ({raw.score}/3)</button>;})}</div></div>}
+                </div>
+                <div className="grid lg:grid-cols-12 gap-5">
+                  <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5 h-fit">
+                    {CAREER_DOMAINS.map(raw=>{const d=getDom(raw);return <button key={d.id} onClick={()=>setSelDom(raw)} className={`p-3 rounded-xl border text-start ${selDom.id===d.id?"bg-blue-800 text-white":"bg-white hover:bg-slate-50"}`}><div className="text-xl">{d.icon}</div><div className="font-bold text-xs mt-1">{d.name}</div></button>;})}
+                  </div>
+                  <div className="lg:col-span-7 bg-white rounded-2xl border p-6 shadow-sm space-y-3 text-sm">
+                    <h3 className="text-2xl font-extrabold">{locDom.icon} {locDom.name}</h3>
+                    <div className="p-3 bg-slate-50 rounded-xl"><strong>{t.dom.sc}</strong> {locDom.schools}</div>
+                    <div className="p-3 bg-slate-50 rounded-xl"><strong>{t.dom.rq}</strong> {locDom.req}</div>
+                    <div className="p-3 bg-emerald-50 rounded-xl"><strong>{t.dom.cr}</strong> {locDom.careers}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab==="dashboard" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border p-6 shadow-sm flex flex-wrap justify-between items-center gap-4">
+                  <div><h2 className="text-2xl font-extrabold">{t.dash.title}</h2><p className="text-xs text-slate-500">{t.dash.sub}</p></div>
+                  <button onClick={exportJson} className="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl">{t.dash.exp}</button>
+                </div>
+                <div className="bg-white rounded-2xl border p-5 shadow-sm space-y-3">
+                  <h3 className="font-bold text-sm">{t.dash.addT}</h3>
+                  <div className="grid sm:grid-cols-4 gap-3 text-xs">
+                    <input value={dTitle} onChange={e=>setDTitle(e.target.value)} placeholder={t.dash.nPh} className="sm:col-span-2 p-2.5 border rounded-xl" />
+                    <input value={dCty} onChange={e=>setDCty(e.target.value)} placeholder={t.dash.cPh} className="p-2.5 border rounded-xl" />
+                    <div className="flex gap-2"><input type="date" value={dDate} onChange={e=>setDDate(e.target.value)} className="flex-1 p-2 border rounded-xl" /><button onClick={()=>addDossier(dTitle,dCty,dDate)} className="bg-emerald-600 text-white font-bold px-4 rounded-xl">{t.dash.add}</button></div>
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl border p-5 shadow-sm space-y-3">
+                  <h3 className="font-bold text-base">{t.dash.my} ({dossiers.length})</h3>
+                  {!dossiers.length ? <p className="text-xs text-slate-500">{t.dash.emp}</p> : dossiers.map(d=>(
+                    <div key={d.id} className="p-3 rounded-xl border flex flex-wrap justify-between items-center gap-3 text-xs">
+                      <div><div className="font-extrabold text-sm">{d.title}</div><div className="text-slate-500">{trC(d.country)} · 📅 {t.dash.dl} <strong>{d.deadline}</strong></div></div>
+                      <div className="flex items-center gap-2">
+                        <select value={d.status} onChange={e=>setDossiers(p=>p.map(x=>x.id===d.id?{...x,status:e.target.value}:x))} className="px-3 py-1.5 rounded-lg border font-bold bg-slate-50">{STATUS_KEYS.map((sk,i)=><option key={sk} value={sk}>{t.dash.st[i]}</option>)}</select>
+                        <button onClick={()=>setDossiers(p=>p.filter(x=>x.id!==d.id))} className="text-rose-600 px-2 py-1 font-bold">{t.dash.del}</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid md:grid-cols-3 gap-5 text-xs">
+                  <div className="bg-white rounded-2xl border p-5"><h3 className="font-bold text-sm mb-2">{t.dash.fs} ({savedSchol.length})</h3><ul className="space-y-1.5">{savedSchol.map(id=>{const rs=SCHOLARSHIPS.find(x=>x.id===id);if(!rs)return null;return <li key={id} className="flex justify-between p-2 bg-slate-50 rounded-lg"><span>{getS(rs).name}</span><button onClick={()=>{setModalSchol(rs);setTab("scholarships");}} className="text-blue-700 font-bold">{t.dash.op}</button></li>;})}</ul></div>
+                  <div className="bg-white rounded-2xl border p-5"><h3 className="font-bold text-sm mb-2">{t.dash.fc} ({savedCty.length})</h3><ul className="space-y-1.5">{savedCty.map(id=>{const rc=DESTINATIONS.find(x=>x.id===id);if(!rc)return null;const c=getD(rc);return <li key={id} className="p-2 bg-slate-50 rounded-lg font-semibold">{c.name} ({c.continent})</li>;})}</ul></div>
+                  <div className="bg-white rounded-2xl border p-5"><h3 className="font-bold text-sm mb-2">{t.dash.hs}</h3><ul className="space-y-1 max-h-48 overflow-y-auto">{historyLog.map((h,i)=><li key={i} className="border-b pb-1"><span className="text-slate-400">{h.date}:</span> {h.msg}</li>)}</ul></div>
+                </div>
+              </div>
+            )}
+
+          </main>
+
+          <footer className="bg-slate-900 text-slate-400 text-xs py-6 px-4 mt-10">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+              <div className="flex items-center gap-3">
+                <GsEssalamLogo className="w-10 h-10 shrink-0" />
+                <div>
+                  <strong className="text-white">{t.foot}</strong>
+                  <div className="text-lime-400 font-bold">{t.author}</div>
+                </div>
+              </div>
+              <div className="max-w-xl text-center sm:text-end">{t.src}</div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
+```
